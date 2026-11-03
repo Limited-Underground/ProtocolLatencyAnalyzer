@@ -1,7 +1,8 @@
 # Protocol Latency Analyzer architecture
 
-This is the current architecture reading path for the **frozen November 2, 2026
-foundation**, using the twelve [arc42 sections](https://arc42.org/overview/).
+This is the current architecture reading path for the **frozen foundation**.
+Documentation was maintained November 3, 2026 using the twelve
+[arc42 sections](https://arc42.org/overview/).
 It describes two different source identities: published desktop foundation and
 the preserved, unpublished TCP preview. It does not integrate that preview into
 `main`. Read [the current handoff](../CONTRIBUTING.md) and
@@ -65,6 +66,15 @@ Generated JSON/presentation is derived from this model, not a second specificati
 The [generated workspace JSON](architecture/workspace.json) passed official
 Structurizr `2026.09.19` validation and JSON/static export on November 2; exact
 tool/model/output hashes and the limited claim are in the lineage record.
+
+Six model inspection findings remain: workspace scope is unset; technology is
+unset on Operator → system, Operator → desktop and system → Windows APIs
+relationships; documentation and decisions are not attached to the model. The
+isolated validator forbids external documentation/decision attachment directives;
+the repository's architecture and decision log remain the reading routes. These
+are recorded metadata/attachment findings, not a semantic PASS. Syntax/export
+results and this source-fidelity review do not establish ISO 42010 conformance.
+The unchanged model does not need another parser/export run for prose maintenance.
 
 ## 4. Solution Strategy
 
@@ -203,7 +213,7 @@ are not updated to imply the TCP overlay is merged. The reading-path and
 
 | Scenario | Retained demonstration | Remaining boundary |
 |---|---|---|
-| Foundation model/storage/inventory safety | 41 foundation regressions; recorded Windows host workflows | No new clean reconstruction in this foundation task |
+| Foundation model/storage/inventory safety | 41 foundation regressions; recorded Windows host workflows | [Qualified current-host source publish](BUILD_AND_RECOVERY.md#qualified-current-host-source-reconstruction-on-november-2-2026); no new runtime/clean-machine acceptance |
 | Single TCP ownership, exact input/source, timing/errors/races | 186 deterministic checks in accepted implementation; eight opt-in loopback checks | Injected behavior/loopback do not qualify physical egress |
 | UI Start/Cancel, unavailable failure, stale context/close, storage unchanged | 86 view-model/actual WPF-control checks with synthetic inventory/executor | No current operator or actual Ethernet acceptance |
 | Package integrity and offline OS execution | Five Server 2019 gates; all 439 accepted files hash-matched; two repeated startup/clean-exit cycles | Partial Server qualification, not non-admin complete workflows or Server 2022/2025 |

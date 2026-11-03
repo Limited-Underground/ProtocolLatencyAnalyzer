@@ -1,5 +1,26 @@
 # Protocol Latency Analyzer Progress Log
 
+## Current reading route
+
+### November 3, 2026 — documentation reconciliation
+
+Authorized documentation maintenance continues during the product freeze.
+Current reading routes distinguish published foundation, preserved private TCP
+overlay and the [qualified November 2 source reconstruction](BUILD_AND_RECOVERY.md#qualified-current-host-source-reconstruction-on-november-2-2026).
+That independently reviewed result covers the declared current-host publish only:
+67 sealed files, 439 ZIP members, 431 equal/eight different, full binary causality
+and IL equivalence unproved. Total 1,438.153 seconds exceeded the 15-minute plan;
+61.15 seconds is publish time alone. No runtime/OS/data/Ethernet/release acceptance
+or new backup follows.
+
+This entry reconciles records; it does not rerun historical tests, change live
+Project status or authorize publication. Current milestone/next owner/action are
+in [the handoff](../CONTRIBUTING.md#current-handoff); acceptance remains profile-specific.
+The older entries below retain their original dates, counts and permissions.
+
+## Retained historical record
+
+
 Historical October 15 milestones were reconstructed from published Git history.
 Later entries explicitly distinguish local unpublished candidates, recorded host
 checks, target-OS baselines and release acceptance. Entries are newest first.

@@ -1,5 +1,25 @@
 # Phase 1 isolated Server evaluation plan
 
+## Current reading route
+
+This is a retained foundation-era isolated-evaluation plan and its dated resource,
+media and VM records. Old download, start, shutdown, deletion, cleanup and
+reminder approvals are historical/consumed; none is current VM or network authority.
+No evaluation lifetime, present resources or VM state is inferred from these
+snapshots. No VM operation or media download occurred in this documentation task.
+
+Use [current compatibility](COMPATIBILITY_MATRIX.md) and
+[the November 1 TCP result](validation/TCP_PREVIEW_SERVER2019_20261101.json) for
+later, partial Server 2019 qualification of the private overlay. That different
+guest's Administrator context does not inherit the older standard-user result.
+Server 2022/2025 TCP qualification remains open. The
+[current handoff](../CONTRIBUTING.md#current-handoff) owns execution boundaries;
+the [qualified source rebuild](BUILD_AND_RECOVERY.md#qualified-current-host-source-reconstruction-on-november-2-2026)
+adds no VM/runtime acceptance.
+
+## Retained historical record
+
+
 The owner authorized official Microsoft trial-image downloads, isolated Windows Server 2019/2022/2025 Desktop Experience VM qualification, and deletion of only newly created project evaluation resources afterward. Phase 1 remains open; Phase 2 has not started. The current dashboard and light styling are owner-accepted for Phase 1, without a final official brand-identity or future theme commitment.
 
 ## Current checkpoint and prerequisites

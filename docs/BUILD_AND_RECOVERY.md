@@ -5,6 +5,10 @@ Read the [frozen current handoff](../CONTRIBUTING.md) and
 do not start a product build/restore/launch without the foundation resource slot
 or grant network, VM, installation, release or deployment authority.
 
+Latest source-build status: see the [qualified November 2 reconstruction result](#qualified-current-host-source-reconstruction-on-november-2-2026).
+It supersedes only the earlier prospective source-build wording below; the other
+recovery and acceptance limits remain open.
+
 ## Choose the source profile first
 
 | Profile | Exact input | What a fresh reader receives |
@@ -58,17 +62,23 @@ and raw Git files in private custody; neither makes the unpublished overlay publ
 
 ## Locked build and focused verification
 
-After an explicit resource-slot grant, from the chosen isolated profile:
+After explicit task authority and a resource-slot grant, from the chosen isolated profile:
 
 ```powershell
-dotnet --info
-.\scripts\Build.ps1 -Configuration Release
+dotnet --version
+# Choose Test for build plus focused console checks:
 .\scripts\Test.ps1 -Configuration Release
+# Or choose Build alone when only compilation is authorized:
+# .\scripts\Build.ps1 -Configuration Release
 ```
 
 `Build.ps1` sets a project-local CLI home, performs locked solution restore and
 Release build without another restore. `Test.ps1` calls that build, then the console
-runner. For an independent reconstruction, start with an empty task-owned
+runner; do not run Build immediately before Test just to repeat compilation.
+Publish also performs its own build, so a separate Build is not a prerequisite
+for packaging. For documentation-only changes, use
+`python scripts/Check-Documentation.py --self-test` instead of these product routes.
+For an independent reconstruction, start with an empty task-owned
 `NUGET_PACKAGES`, `TEMP` and `TMP`, record them, and retain restore/network failures.
 Do not quietly fall back to the original checkout, user cache or an unrecorded SDK.
 
@@ -156,11 +166,13 @@ When a separately authorized isolated recovery slot is available:
    expected source/overlay/package identities. Refuse missing or extra payload.
 2. Choose a new C: task root and empty output/cache/data directories. Keep the
    original checkpoint, canonical source and accepted ZIP unchanged.
-3. Retrieve public base history remotely, or clone the declared all-refs bundle
-   for an explicitly offline drill. Check out the selected pinned base. Restore
-   only manifest-admitted `source/tcp-worktree/` working files over this disposable
-   pinned base when reconstructing TCP; verify all 35 code/script/project/lock
-   fingerprints in the public lineage record. Do not call the result remote-only.
+3. Choose one declared profile. Public Git or the all-refs bundle can reconstruct
+   the pinned foundation/history; neither contains the TCP overlay. The qualified
+   TCP reconstruction materialized the entire sealed 67-file / 650,995-byte
+   `source/tcp-worktree/` snapshot into a new root, without using a live checkout
+   as fallback. Verify its full manifest before and after the build, as well as
+   the 35 selected lineage fingerprints. Retain historical patches as provenance;
+   do not layer overlapping patches to improvise a different final source.
 4. Do not activate copied linked-worktree `.git` pointers: they retain absolute
    original identities. A restored copy must use its own Git store. Do not alter
    the original store or copy pointers as an expedient repair.
@@ -175,6 +187,24 @@ When a separately authorized isolated recovery slot is available:
    file copy. No production/customer data or existing VM access is needed.
 
 ### Five independent recovery claims
+
+Current status incorporates the [qualified November 2 result](#qualified-current-host-source-reconstruction-on-november-2-2026).
+The five claims remain independent; a source publish does not close runtime/data
+or release gates.
+
+| Claim | Current evidence | Limit |
+|---|---|---|
+| Source/history retrieval | Public pinned foundation plus manifest-verified private TCP snapshot/Git custody | Overlay not remotely published; separate internal disk is not offsite protection |
+| Exact accepted binary retrieval | Accepted ZIP and all 439 member identities retained/verified | No public artifact release or new backup coverage |
+| Source rebuild | Qualified isolated current-host locked publish of all 67 sealed inputs | Declared installed SDK/packs; no clean-machine/hermetic toolchain proof |
+| Rebuild comparison | 431 of 439 contents match; eight differences retained | Full binary causality/IL equivalence and byte-identical ZIP remain unproved |
+| Runtime/data restoration | Historical synthetic/loopback/partial OS evidence only | Source rebuild launched no app and proves no independent runtime/data restore |
+
+#### Historical pre-reconstruction checkpoint
+
+The following original table predates the separately granted reconstruction.
+Its prospective source-build row is superseded by the current table and dated
+addendum; retained wording is not the current rebuild status.
 
 | Claim | Evidence at this foundation checkpoint | Status/limit |
 |---|---|---|
@@ -207,7 +237,8 @@ competing architecture or live task status.
 `docs/architecture/workspace.dsl` is the authoritative context/container model.
 The common foundation route pins official Structurizr `2026.09.19` WAR SHA-256
 `ac1a2806e246364b88261a542a36ca7f3006ef48e5de68830afa8672f58690f1`.
-Use the shared `validate_model.py` with that WAR and a verified Java 21+ runtime:
+The shared `validate_model.py` is an optional wrapper for that WAR and a verified
+Java 21+ runtime; the standalone official commands below do not need private tooling:
 
 The helper and adjacent lock are a declared external documentation dependency:
 [Engineering-Recovery `handbook/validate_model.py` at `c168889`](https://github.com/Limited-Underground/Engineering-Recovery/blob/c1688896d27f6d12eb24971faad50b22c68182f6/handbook/validate_model.py)
@@ -223,7 +254,10 @@ The product lineage/status records link the actual result; no receipt means pend
 The November 2 common-owner receipt passed all three official commands below with
 the author model unchanged. [Lineage](validation/FOUNDATION_LINEAGE_20261102.json)
 records the hashes and scope; [workspace.json](architecture/workspace.json) is the
-exact generated JSON. This does not demonstrate a product build or runtime restore.
+exact generated JSON. Parser/export success is separate from model inspection:
+**six metadata/attachment findings remain** (see [architecture scope](ARCHITECTURE.md#3-system-scope-and-context)).
+No model semantic or ISO conformance PASS follows. This does not demonstrate a
+product build or runtime restore.
 
 ```text
 python validate_model.py --java JAVA_EXECUTABLE --jar PINNED_STRUCTURIZR_WAR --model docs/architecture/workspace.dsl --out NEW_VALIDATION_DIRECTORY
@@ -251,3 +285,49 @@ java -Xmx512m -Djava.awt.headless=true -jar PINNED_STRUCTURIZR_WAR export -works
 Retain tool/runtime/model/output hashes, command logs and exit codes, and compare
 the author's input before/after. This documents an alternative procedure, not an
 additional execution in this foundation task.
+
+## Qualified current-host source reconstruction on November 2, 2026
+
+A separately granted local reconstruction demonstrated a locked self-contained
+publish from the exact preserved TCP source snapshot: 67 files / 650,995 bytes,
+all unchanged after publishing. Fresh task-owned package/HTTP/configuration/output
+locations were used without an original-checkout, user-cache or prior-output
+fallback. SDK selection was `10.0.303`; emitted Core/WPF `10.0.13` values are
+**packaged metadata**, not observations from an executed application/runtime.
+
+Independent static review returned **QUALIFIED PASS** for this exact declared
+current-host source-publish/package evidence. It verified retained file, package
+and lock identities; source/cache history and resource telemetry remain retained
+author observations. Installed SDK/packs were declared host dependencies, without
+a complete SDK archive/hash or clean-machine/hermetic-toolchain proof. This result
+supersedes the earlier “No new clean build” source-build status in this guide.
+
+The rebuilt ZIP has 439 members: 431 contents match the accepted preview and eight
+differ (two later snapshot documentation notes and three DLL/PDB pairs). Debug
+source-root differences are observed; full binary causality and IL equivalence
+remain unproved. There is no byte-identical or deterministic-package acceptance.
+
+Successful publish time was 61.15 seconds. Total preflight through frozen evidence
+was **1,438.153 seconds** (about 24 minutes), exceeding the 15-minute plan. Retained
+wrapper failures and the planning overrun prevent a blanket all-limits PASS.
+
+The qualified recipe uses `dotnet --version`, one locked publish with one MSBuild
+node and build servers disabled, explicit cold caches and fresh outputs. Preserve
+native `-p:` arguments; the failed PowerShell function wrapper split them. The
+successful task-native wrapper and recovery recipe remain frozen with the evidence.
+This records a completed result, not permission to repeat a build or run tests.
+
+Evidence identities for the [product-owner handoff](../CONTRIBUTING.md):
+
+- Static review `pla-cold-reconstruction-001/receipt.json`, SHA-256
+  `a4b323ee8c1ed910224210ccefd685731927e9b789e27fbb5d57fc1005397770`.
+- Frozen run manifest SHA-256
+  `dae40e22e3a6827b416ad15ee005f959f6015521ccb7b06d1348253384936f2a`.
+- Rebuilt ZIP SHA-256
+  `0b1e7fe0d66b87c73d95e7b8d0da7abdcaaf1a1332b576b80ca87eefbee66e31`.
+
+Only this safe reading route and evidence identities belong in ordinary handbook
+selection; raw logs, packages, binaries and private custody paths remain excluded.
+No application/runtime, OS, data restoration, Ethernet, real-data, release or owner
+acceptance was demonstrated. No new backup coverage is established. The original
+accepted ZIP, frozen source/run and older handbook pins remain unchanged.

@@ -1,5 +1,20 @@
 # Roadmap
 
+## Current reading route
+
+The phase plan below is historical proposed scope, not a completion checklist or
+execution grant. The public foundation exists; a separately preserved private
+TCP-only executor/desktop/packaging slice is implemented and has bounded retained
+evidence. That does not complete all proposed Phase 2 protocols, scheduling,
+profiles, persistence or reporting. See [current architecture](ARCHITECTURE.md),
+[acceptance](PHASE1_ACCEPTANCE.md) and [handoff](../CONTRIBUTING.md#current-handoff).
+The repository and [Project #2](https://github.com/orgs/Limited-Underground/projects/2)
+already exist; old future-setup wording is retained chronology. Product development
+remains frozen and no whole-product completion percentage is justified.
+
+## Retained historical record
+
+
 | Phase | Deliverables | Acceptance gate / dependencies |
 |---|---|---|
 | 0: Assessment | Twelve-part feasibility/architecture report | Completed read-only assessment; owner subsequently approved Phase 1 |

@@ -1,18 +1,42 @@
 # Protocol Latency Analyzer
 
-**Product development frozen indefinitely — November 2, 2026.** Start with
-[the current handoff and working rules](CONTRIBUTING.md),
+Windows-first portable diagnostics by Limited Underground. **Product development
+is frozen indefinitely; authorized documentation maintenance continues.** Start
+with [the current handoff](CONTRIBUTING.md#current-handoff),
 [architecture and measurement boundaries](docs/ARCHITECTURE.md), and
-[pinned build, packaging and recovery](docs/BUILD_AND_RECOVERY.md).
-The public source is the desktop foundation. The validated TCP preview remains
-a separately preserved, unpublished source overlay and immutable package;
-this documentation does not integrate it into `main` or authorize tests/releases.
-[Lineage](docs/validation/FOUNDATION_LINEAGE_20261102.json) and
-[partial Server 2019 results](docs/validation/TCP_PREVIEW_SERVER2019_20261101.json)
-distinguish the actual candidates and remaining gates.
-GitHub [Project #2](https://github.com/orgs/Limited-Underground/projects/2)
-owns live task status. The older foundation usage/evidence below is retained;
-execution requires current authority and the chosen source profile.
+[build and recovery](docs/BUILD_AND_RECOVERY.md).
+
+| Source profile | Implemented functionality | Evidence boundary |
+|---|---|---|
+| Public foundation | WPF dashboard, read-only Ethernet inventory, explicit JSON configuration and SQLite sessions | Foundation source, not a TCP engine |
+| Preserved private TCP preview | Explicit Ethernet source/address and numeric IPv4/port; Start/Cancel; one bounded TCP connect; truthful success/failure presentation | Separately preserved uncommitted overlay and accepted ZIP; not integrated into public main |
+| November 2 source reconstruction | Locked current-host publish of the sealed preview source | [Qualified evidence](docs/BUILD_AND_RECOVERY.md#qualified-current-host-source-reconstruction-on-november-2-2026), not clean-machine/runtime/release acceptance |
+
+The [lineage record](docs/validation/FOUNDATION_LINEAGE_20261102.json),
+[compatibility matrix](docs/COMPATIBILITY_MATRIX.md) and
+[partial TCP Server 2019 result](docs/validation/TCP_PREVIEW_SERVER2019_20261101.json)
+keep those identities distinct. [Project #2](https://github.com/orgs/Limited-Underground/projects/2)
+owns live task status. For requirements, interfaces, security, testing and release
+roles use the [reading map](CONTRIBUTING.md#current-handoff); for AI contributors
+[AGENTS](AGENTS.md) is a short adapter to the same rules.
+
+Documentation checks require only Python's standard library:
+
+```text
+python scripts/Check-Documentation.py --self-test
+```
+
+Build/test/package/app commands below are retained foundation procedures. Use the
+[current build guide](docs/BUILD_AND_RECOVERY.md#locked-build-and-focused-verification)
+and explicit current execution authority before choosing any such route.
+
+## Retained historical record
+
+The following is the original Phase 1 foundation usage/evidence. Its “current host”,
+Phase 2, branding, Project visibility and permission statements are dated context,
+not a description of the later private TCP preview, live tracking or new authority.
+The current routes above take precedence. No historical command is an instruction
+to execute during this documentation task.
 
 **By Limited Underground**
 

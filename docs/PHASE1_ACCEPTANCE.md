@@ -1,5 +1,30 @@
 # Phase 1 acceptance
 
+## Current reading route
+
+This is the retained Phase 1 foundation acceptance checklist, not a current claim
+that the TCP preview or all target OSs are accepted. The
+[current handoff](../CONTRIBUTING.md#current-handoff) owns milestone/next-action
+facts; [compatibility](COMPATIBILITY_MATRIX.md) separates source/OS profiles.
+
+The unpublished TCP overlay has retained 41 foundation, 186 deterministic TCP and
+86 actual WPF-control checks, with eight real loopback assertions separate.
+The [November 1 Server 2019 result](validation/TCP_PREVIEW_SERVER2019_20261101.json)
+passed five executable gates and 439 accepted package-file hashes but remains
+**PARTIALLY QUALIFIED — SPECIFIC GAPS**. It does not inherit the older guest's
+standard-user evidence. The [November 2 qualified reconstruction](BUILD_AND_RECOVERY.md#qualified-current-host-source-reconstruction-on-november-2-2026)
+closes only the declared isolated current-host source-publish gap, not runtime,
+data, whole-package equality or release acceptance.
+
+Remaining gates include SQLite long-path diagnosis, non-admin native workflows,
+owner acceptance, physical Ethernet/source behavior, realistic timeout/cancellation
+and Server 2022/2025. No defensible release percentage is available. Old task
+statuses, “no protocol traffic” Phase 1 statements and lifecycle grants below
+apply to their dated foundation context; no current execution authority follows.
+
+## Retained historical record
+
+
 Phase 1 is the portable desktop foundation only. Implementation and offline host checks were completed on October 15, 2026. Source/build checks, extracted-package checks, interactive workflows, target-OS qualification and owner visual acceptance are separate layers. Phase 1 overall remains In Progress pending acceptance.
 
 | Criterion | Evidence required | Status |

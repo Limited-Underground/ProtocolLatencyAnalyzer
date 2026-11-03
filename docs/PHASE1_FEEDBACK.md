@@ -1,5 +1,20 @@
 # Phase 1 owner feedback and host follow-up
 
+## Current reading route
+
+This is original Phase 1 feedback and follow-up chronology. Earlier pending or
+failed exact-final USB checks below precede the later passes recorded in
+[Windows host checks](PHASE1_WINDOWS_HOST_CHECKS.md). Preserve the failure context;
+do not present an earlier unresolved checkpoint as the latest result.
+
+Historical UI/visual acceptance belongs to the foundation profile, not a new TCP
+preview owner/release approval. See [acceptance](PHASE1_ACCEPTANCE.md),
+[compatibility](COMPATIBILITY_MATRIX.md) and [the current handoff](../CONTRIBUTING.md#current-handoff).
+No app or owner acceptance exercise was repeated here.
+
+## Retained historical record
+
+
 This is the historical feedback and timeout record. Subsequent local package and native workflow results, including the unresolved exact-final USB verification, are recorded in [current Windows host checks](PHASE1_WINDOWS_HOST_CHECKS.md) and [sanitized current results](validation/PHASE1_WINDOWS_HOST_RESULTS.json).
 
 The owner reviewed the original Windows dashboard and requested clearer adapter selection for machines with many interfaces, and a File menu to keep the main screen uncluttered. These changes remain within the Phase 1 foundation. Phase 2 is not started.

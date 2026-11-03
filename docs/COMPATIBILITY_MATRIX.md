@@ -1,5 +1,25 @@
 # Compatibility matrix
 
+## Current reading route
+
+Use [the handoff](../CONTRIBUTING.md#current-handoff) for current scope and
+[the recovery guide](BUILD_AND_RECOVERY.md#qualified-current-host-source-reconstruction-on-november-2-2026)
+for the qualified source rebuild. OS claims are profile-specific:
+
+| Evidence profile | Demonstrated scope | Unresolved boundary |
+|---|---|---|
+| October 15 public foundation | Recorded Windows host/local/USB and older Server 2019 foundation checks below | Does not qualify the later TCP overlay or inherit a fresh guest's user context |
+| November 1 TCP preview | [Dated Server 2019 result](validation/TCP_PREVIEW_SERVER2019_20261101.json): 10.0.17763.3650 Standard Evaluation Desktop Experience; five executable gates, 86 synthetic WPF, 186 deterministic TCP and eight local-loopback assertions | Partial qualification; Administrator context, SQLite path failure, native non-admin/owner/Ethernet/realistic timeout gaps remain |
+| November 2 source reconstruction | Locked current-host publish; no app execution | No new OS, activation, runtime, data or operator acceptance |
+| Server 2022/2025 | No accepted TCP qualification in these records | Remain unqualified |
+
+Evaluation and host-resource snapshots below are dated observations, not current
+activation/expiry/resource checks. Old media, VM, download and cleanup approvals
+are historical and grant no present operations. No fresh VM or OS probe was run.
+
+## Retained historical record
+
+
 Documentation support for a framework is distinct from tested application/package/capture support.
 
 Current owner direction: screen control remains paused until the owner releases the desktop; background Phase 1 work is authorized. This checkpoint performs evidence, documentation and tracker work only; no new GUI, UAC, VM lifecycle or download activity occurred. Server 2019 has reached the desktop and passed all four executable gates; full interactive acceptance, export-content inspection, evidence export and cleanup remain pending. Prior Windows 11 host results remain valid; Phase 1 is open and Phase 2 has not started.
