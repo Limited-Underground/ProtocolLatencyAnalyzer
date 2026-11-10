@@ -1,5 +1,9 @@
 # Protocol Latency Analyzer
 
+## Start or resume
+
+Start or resume with [CONTRIBUTING.md](CONTRIBUTING.md) for portable working rules and handoff instructions, then [Phase 1 acceptance](docs/PHASE1_ACCEPTANCE.md), [architecture](docs/ARCHITECTURE_PROPOSAL.md) and the [current Project](https://github.com/orgs/Limited-Underground/projects/2). Acceptance records own qualification details; historical README summaries below are not a fresh runtime verification.
+
 **By Limited Underground**
 
 Windows-first portable network diagnostics application, with a reusable core intended for a future Linux application. Phase 1 provides the desktop foundation: dashboard shell, read-only Ethernet inventory, capability reporting, configuration, local sessions, and logging. Protocol transmissions and packet capture are not implemented in this phase.
@@ -42,7 +46,7 @@ Choose a writable data location explicitly when saving a session. Configuration 
 - `tests/ProtocolLatencyAnalyzer.Tests`: foundation verification.
 - `docs`: assessment, decisions, roadmap, and acceptance evidence.
 
-Windows 11 and Server 2019/2022/2025 are target platforms, not a completed validation claim. Linux is future work; WPF itself is Windows-only. macOS has no current commitment. Phase 1 source and documentation are published in the [public repository](https://github.com/Limited-Underground/ProtocolLatencyAnalyzer), with progress in the [private Project](https://github.com/orgs/Limited-Underground/projects/2). Source publication does not constitute a release or website publication. See [GitHub setup](docs/GITHUB_SETUP.md).
+Windows 11 and Server 2019/2022/2025 are target platforms, not a completed validation claim. Linux is future work; WPF itself is Windows-only. macOS has no current commitment. Phase 1 source and documentation are published in the [public repository](https://github.com/Limited-Underground/ProtocolLatencyAnalyzer), with progress in the [public Project](https://github.com/orgs/Limited-Underground/projects/2). Source publication does not constitute a release or website publication. See [GitHub setup](docs/GITHUB_SETUP.md).
 
 Application license: **Apache-2.0**, selected by the owner. Third-party components retain their own licenses; review the resolved dependency graph and notices before distribution.
 

@@ -2,6 +2,8 @@
 
 Direct owner instructions supersede earlier proposals and queued-state text in the preserved intake handoff.
 
+Current visibility, October 25, 2026: the owner confirmed organization Project #2 should remain public. D-015 below records its private state at creation; it is preserved as history.
+
 | ID | Decision | Status / authority |
 |---|---|---|
 | D-001 | Protocol Latency Analyzer, By Limited Underground; general-purpose open source | Decided by owner |
