@@ -8,9 +8,10 @@ belong with [architecture risks](ARCHITECTURE.md#11-risks-and-technical-debt) an
 
 - R-004/R-007: TCP duration is connect timing, with explicit authorized targets;
   source bind is not physical Ethernet-egress acceptance.
-- R-008/R-009: existing storage contracts remain; SQLite error 14 passed at a
-  240-character diagnostic path but failed at 259/260/266/280. Failure stage and
-  exact cutoff remain unknown; this is no storage fix or universal limit.
+- R-008/R-009: existing storage contracts remain. SQLite error 14 on session
+  paths of about 252+ characters is explained (Win32 MAX_PATH plus `-journal`).
+  Since December 1, 2026 the app is long-path aware and reports a clear
+  "path too long" error where Windows long paths are off.
 - R-010: historical Phase 1 visual approval is distinct from final branding and
   TCP preview owner/release acceptance.
 - R-013: recorded SDK/runtime pins identify inputs, not a current supplier

@@ -53,8 +53,8 @@ and IL equivalence remain unproved. The total 1,438.153 seconds exceeded the
 runtime metadata does not demonstrate an executed runtime. No clean-machine,
 hermetic-toolchain, data restoration or new OS acceptance follows.
 
-Open release boundaries include SQLite error 14 on longer paths (failure stage
-and exact cutoff unresolved), non-admin native workflows, operator acceptance,
+Open release boundaries include session paths of 260+ characters on PCs with
+Windows long paths off (now a clear error, not a fix), non-admin native workflows, operator acceptance,
 actual Ethernet/source behavior, realistic network timeout/cancellation and
 Server 2022/2025 qualification. No defensible whole-product percentage is available.
 Fixing these is allowed where no hardware is needed; target trials need the owner.
@@ -65,8 +65,8 @@ The owner decides scope, priority, merges, releases and anything touching real
 networks, VMs or devices. Contributors work on a topic branch and open a pull
 request that names its GitHub issue (`Closes #n` or `Part of #n`).
 
-No-hardware next steps: the SQLite long-path defect (reproduce in a unit test,
-then fix or give a clear error), and keeping these documents short and current.
+No-hardware next steps: keep these documents short and current; the long
+dated records could move to an archive folder if the owner agrees.
 Hardware or owner steps: #3 package checks on a host, #4 Server 2022/2025
 acceptance, actual Ethernet source/target trials, and owner review of #5.
 

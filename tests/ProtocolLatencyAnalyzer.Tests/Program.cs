@@ -151,6 +151,26 @@ try
     var blockedDirectory = Path.Combine(root, "ordinary-file"); await File.WriteAllTextAsync(blockedDirectory, "test");
     await Reject<IOException>(() => new SessionRepository(blockedDirectory).SaveAsync(new SessionDocument()), "storage failure surfaces");
     await Reject<FileNotFoundException>(() => repository.OpenAsync(Guid.NewGuid()), "missing session does not create database");
+    if (OperatingSystem.IsWindows())
+    {
+        // Session path past classic MAX_PATH: either it works (long paths enabled + app manifest)
+        // or it fails with the clear SessionPathTooLongException, never a bare SQLite error 14.
+        var deepDirectory = root;
+        for (int level = 0; deepDirectory.Length < 300; level++) deepDirectory = Path.Combine(deepDirectory, "long-path-segment-" + level.ToString("D2", System.Globalization.CultureInfo.InvariantCulture));
+        var deepRepository = new SessionRepository(deepDirectory);
+        var deepSession = new SessionDocument { Name = "Long path" };
+        Check(deepRepository.GetSessionPath(deepSession.Id).Length >= SessionRepository.WindowsMaxPath, "long-path fixture exceeds classic Windows path limit");
+        try
+        {
+            await deepRepository.SaveAsync(deepSession);
+            Check((await deepRepository.OpenAsync(deepSession.Id)).Name == "Long path", "long session path saves and reopens when Windows allows long paths");
+        }
+        catch (SessionPathTooLongException error)
+        {
+            Check(error.PathLength == deepRepository.GetSessionPath(deepSession.Id).Length && error.InnerException is SqliteException
+                && !error.Message.Contains(deepDirectory, StringComparison.OrdinalIgnoreCase), "long session path fails with clear length-only error");
+        }
+    }
     var corruptPath = Path.Combine(root, "corrupt.plasession"); await File.WriteAllTextAsync(corruptPath, "not a database");
     await Reject<SqliteException>(() => repository.OpenFileAsync(corruptPath), "corrupted session rejected");
     var misnamed = new SessionDocument { Name = "Original identity" }; await repository.SaveAsync(misnamed);

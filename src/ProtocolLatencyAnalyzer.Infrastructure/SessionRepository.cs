@@ -4,9 +4,30 @@ using ProtocolLatencyAnalyzer.Core;
 
 namespace ProtocolLatencyAnalyzer.Infrastructure;
 
+/// <summary>Windows refused a session path because it is too long; the message names the length, not the path.</summary>
+public sealed class SessionPathTooLongException(int pathLength, Exception innerException) : IOException(
+    $"The session file path is {pathLength} characters long, which is too long for this PC. Choose a shorter data folder. " +
+    $"Windows allows paths of {SessionRepository.WindowsMaxPath} characters or more only when long paths are enabled.", innerException)
+{
+    public int PathLength { get; } = pathLength;
+}
+
 public sealed class SessionRepository(string dataDirectory)
 {
+    /// <summary>Classic Windows MAX_PATH, including the terminating NUL.</summary>
+    public const int WindowsMaxPath = 260;
+    private const int SqliteCantOpen = 14;
     private readonly string directory = Path.GetFullPath(dataDirectory);
+
+    // SQLite also creates "<session>-journal" beside the session while saving.
+    private static bool ExceedsClassicWindowsPath(string path) => OperatingSystem.IsWindows() && path.Length + "-journal".Length >= WindowsMaxPath;
+
+    private static async Task<T> TranslateLongPathFailure<T>(string path, Func<Task<T>> action)
+    {
+        try { return await action(); }
+        catch (SqliteException error) when (error.SqliteErrorCode == SqliteCantOpen && ExceedsClassicWindowsPath(path))
+        { throw new SessionPathTooLongException(path.Length, error); }
+    }
     public string GetSessionPath(Guid id) => Path.Combine(directory, id.ToString("N") + ".plasession");
     private SqliteConnection Connect(Guid id, bool readOnly) => new(new SqliteConnectionStringBuilder
     {
@@ -29,6 +50,11 @@ public sealed class SessionRepository(string dataDirectory)
     {
         document.Validate(); cancellationToken.ThrowIfCancellationRequested();
         Directory.CreateDirectory(directory);
+        await TranslateLongPathFailure(GetSessionPath(document.Id), async () => { await SaveCoreAsync(document, cancellationToken); return true; });
+    }
+
+    private async Task SaveCoreAsync(SessionDocument document, CancellationToken cancellationToken)
+    {
         using var connection = Connect(document.Id, false); await connection.OpenAsync(cancellationToken);
         using var transaction = connection.BeginTransaction();
         var version = await Version(connection, transaction, cancellationToken);
@@ -81,6 +107,11 @@ public sealed class SessionRepository(string dataDirectory)
         var file = new FileInfo(Path.GetFullPath(explicitPath));
         if (!file.Exists) throw new FileNotFoundException("Session not found.", file.FullName);
         if (file.Length > 128 * 1024 * 1024) throw new InvalidDataException("Session exceeds file size limit.");
+        return await TranslateLongPathFailure(file.FullName, () => OpenCoreAsync(file, cancellationToken, expectedId));
+    }
+
+    private static async Task<SessionDocument> OpenCoreAsync(FileInfo file, CancellationToken cancellationToken, Guid? expectedId)
+    {
         using var connection = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = file.FullName, Mode = SqliteOpenMode.ReadOnly, Pooling = false, DefaultTimeout = 5 }.ToString()); await connection.OpenAsync(cancellationToken);
         using var transaction = connection.BeginTransaction(deferred: true);
         if (await Version(connection, transaction, cancellationToken) != SessionDocument.CurrentSchemaVersion) throw new InvalidDataException("Unsupported session database version.");

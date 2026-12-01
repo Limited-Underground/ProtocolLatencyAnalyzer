@@ -230,9 +230,14 @@ claim fidelity and privacy; it does not reaccept product behavior.
 * Resolved December 1, 2026: the TCP/code/packaging overlays are merged into one
   source, so a plain checkout can rebuild the preview.
 * SQLite session paths passed at 240 characters but failed with error 14 at tested
-  259/260/266/280 lengths on host and guest, while managed creation passed. Exact
-  native stage and cutoff remain unproved. The short-path pass is not a fix; no
-  silent relocation is authorized. A no-hardware fix is open work.
+  259/260/266/280 lengths on host and guest, while managed creation passed. Cause
+  (found December 1, 2026): native SQLite uses Win32 file calls, which keep the
+  classic 260-character limit unless the process declares `longPathAware` and
+  Windows long paths are enabled; saving also creates a `-journal` file 8
+  characters longer. The app and test runner now declare `longPathAware`. With
+  long paths enabled, a 300+ character session saves and reopens; with them off
+  (the Windows default), saving and opening raise `SessionPathTooLongException`
+  with a plain message instead of error 14. No silent relocation.
 * Full non-admin interactive workflows, operator review, physical Ethernet/source
   qualification, realistic timeout/cancel trials and Server 2022/2025 remain open.
 * Binary checksum equality proves artifact identity, not clean-source rebuild or

@@ -19,8 +19,9 @@ Windows-first portable network diagnostics by Limited Underground.
   needs no hardware (documentation, tests, fixes) continues. Open gates:
   [#3](https://github.com/Limited-Underground/ProtocolLatencyAnalyzer/issues/3) portable package and host checks, [#4](https://github.com/Limited-Underground/ProtocolLatencyAnalyzer/issues/4) target-OS
   acceptance, and my review of the TCP slice in #5.
-- **Known defect.** Saving a session fails with SQLite error 14 when the session
-  file path is 259 characters or longer (240 passed). Keep the data folder short.
+- **Long paths.** Session paths of 260 characters or more work only when Windows
+  long paths are enabled (off by default); the app now declares long-path support.
+  Otherwise it says the path is too long instead of showing SQLite error 14.
 
 Read next: [the handoff](CONTRIBUTING.md#current-handoff),
 [architecture and measurement limits](docs/ARCHITECTURE.md) and

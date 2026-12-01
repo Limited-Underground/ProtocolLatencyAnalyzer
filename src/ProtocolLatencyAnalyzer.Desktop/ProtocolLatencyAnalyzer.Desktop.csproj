@@ -6,6 +6,7 @@
     <AssemblyName>ProtocolLatencyAnalyzer</AssemblyName>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../ProtocolLatencyAnalyzer.Core/ProtocolLatencyAnalyzer.Core.csproj" />

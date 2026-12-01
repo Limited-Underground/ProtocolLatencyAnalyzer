@@ -265,6 +265,7 @@ public partial class MainWindow : Window
             Model.RecordDiagnostic("Session save completed.");
             if (Model.PageTitle == "Sessions") ShowPage("Sessions");
         }
+        catch (SessionPathTooLongException error) { Model.RecordDiagnostic("Session save failed: path too long."); MessageBox.Show(this, error.Message + " No save was confirmed.", "Save failed", MessageBoxButton.OK, MessageBoxImage.Error); }
         catch { Model.RecordDiagnostic("Session save failed."); MessageBox.Show(this, "The session could not be saved. Check the session name, directory permissions, available space, and whether the file is in use. No save was confirmed.", "Save failed", MessageBoxButton.OK, MessageBoxImage.Error); }
         finally { SetBusy(false); }
     }
@@ -282,6 +283,7 @@ public partial class MainWindow : Window
             Model.IsDemo = false; RefreshInterfaces(); UpdateTitle(); Model.Status = "Session opened • no acquisition resumed"; ShowPage(Model.PageTitle);
             Model.RecordDiagnostic("Session open completed.");
         }
+        catch (SessionPathTooLongException error) { Model.RecordDiagnostic("Session open failed: path too long."); MessageBox.Show(this, error.Message + " The current session was retained.", "Open failed", MessageBoxButton.OK, MessageBoxImage.Error); }
         catch { Model.RecordDiagnostic("Session open failed."); MessageBox.Show(this, "The file could not be opened as a supported Analyzer session. It may be incomplete, invalid, newer than this application, locked, or inaccessible. The current session was retained.", "Open failed", MessageBoxButton.OK, MessageBoxImage.Error); }
         finally { SetBusy(false); }
     }
