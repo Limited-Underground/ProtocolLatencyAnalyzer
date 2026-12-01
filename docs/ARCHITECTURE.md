@@ -1,10 +1,11 @@
 # Protocol Latency Analyzer architecture
 
-This is the current architecture reading path for the **frozen November 2, 2026
-foundation**, using the twelve [arc42 sections](https://arc42.org/overview/).
-It describes two different source identities: published desktop foundation and
-the preserved, unpublished TCP preview. It does not integrate that preview into
-`main`. Read [the current handoff](../CONTRIBUTING.md) and
+This is the current architecture reading path, using the twelve
+[arc42 sections](https://arc42.org/overview/). It was written November 3, 2026,
+when the desktop foundation was public and the TCP preview was an unpublished
+overlay. Since December 1, 2026 both are in one source on `main`; "overlay" below
+names where the TCP code came from, not where it lives now. Read
+[the current handoff](../CONTRIBUTING.md) and
 [build and recovery](BUILD_AND_RECOVERY.md) before executing anything.
 
 Claim labels below mean **implemented** in the named source, **demonstrated** by
@@ -18,7 +19,7 @@ locks, package and historical patches. Current GitHub task status belongs to
 Protocol Latency Analyzer, by Limited Underground, is a portable Windows network
 diagnostics application. Its implemented foundation provides Ethernet inventory,
 explicit selection, session/configuration storage and an information-dense WPF
-dashboard. The unpublished preview adds one explicitly requested TCP IPv4 connect
+dashboard. The TCP preview adds one explicitly requested TCP IPv4 connect
 measurement at a time. No passive capture, ICMP, DNS or HTTP engine exists in this
 scope. A reusable core does not imply a working Linux application.
 
@@ -29,8 +30,8 @@ scope. A reusable core does not imply a working Linux application.
 | Reviewer | Distinguish simulation, loopback, physical Ethernet, OS qualification and owner acceptance. |
 | Data owner | Explicit local storage, bounded diagnostics, no silent telemetry or credential collection. |
 
-Product behavior is frozen indefinitely. Documentation/preservation approval does
-not authorize a measurement, code correction, release or deployment.
+New product features are parked. No-hardware fixes and documentation may proceed;
+real measurements against targets, releases and deployments need the owner.
 
 ## 2. Architecture Constraints
 
@@ -65,6 +66,15 @@ Generated JSON/presentation is derived from this model, not a second specificati
 The [generated workspace JSON](architecture/workspace.json) passed official
 Structurizr `2026.09.19` validation and JSON/static export on November 2; exact
 tool/model/output hashes and the limited claim are in the lineage record.
+
+Six model inspection findings remain: workspace scope is unset; technology is
+unset on Operator → system, Operator → desktop and system → Windows APIs
+relationships; documentation and decisions are not attached to the model. The
+isolated validator forbids external documentation/decision attachment directives;
+the repository's architecture and decision log remain the reading routes. These
+are recorded metadata/attachment findings, not a semantic PASS. Syntax/export
+results and this source-fidelity review do not establish ISO 42010 conformance.
+The unchanged model does not need another parser/export run for prose maintenance.
 
 ## 4. Solution Strategy
 
@@ -138,7 +148,7 @@ The immutable TCP candidate is
 `ProtocolLatencyAnalyzer-0.1.0-win-x64-tcp-preview-20261029-r2.zip`, 66,743,668 bytes,
 439 entries, SHA-256
 `66bb169b749de0ee3f70339a0798c7edea4f49c2d9035b86a01c06d7ceea6c13`.
-It is an unpublished preview, not the output of a plain clone of public main.
+It was built from the overlay before the December 1, 2026 merge; it is not a release.
 Server 2019 evidence belongs to disconnected Standard Evaluation Desktop Experience
 `10.0.17763.3650`, with 2 vCPUs/3 GiB fixed RAM. The recorded initial grace was
 not an activated 180-day evaluation; its time window is historical, not reusable
@@ -203,7 +213,7 @@ are not updated to imply the TCP overlay is merged. The reading-path and
 
 | Scenario | Retained demonstration | Remaining boundary |
 |---|---|---|
-| Foundation model/storage/inventory safety | 41 foundation regressions and recorded Windows host workflows | Evidence covers the tested foundation profile and host |
+| Foundation model/storage/inventory safety | 41 foundation regressions; recorded Windows host workflows | [Qualified current-host source publish](BUILD_AND_RECOVERY.md#qualified-current-host-source-reconstruction-on-november-2-2026); no new runtime/clean-machine acceptance |
 | Single TCP ownership, exact input/source, timing/errors/races | 186 deterministic checks in accepted implementation; eight opt-in loopback checks | Injected behavior/loopback do not qualify physical egress |
 | UI Start/Cancel, unavailable failure, stale context/close, storage unchanged | 86 view-model/actual WPF-control checks with synthetic inventory/executor | No current operator or actual Ethernet acceptance |
 | Package integrity and offline OS execution | Five Server 2019 gates; all 439 accepted files hash-matched; two repeated startup/clean-exit cycles | Partial Server qualification, not non-admin complete workflows or Server 2022/2025 |
@@ -217,12 +227,17 @@ claim fidelity and privacy; it does not reaccept product behavior.
 
 ## 11. Risks and Technical Debt
 
-* The TCP/code/packaging overlays are local-only; public main cannot reproduce the
-  current preview without the separately retained source checkpoint.
+* Resolved December 1, 2026: the TCP/code/packaging overlays are merged into one
+  source, so a plain checkout can rebuild the preview.
 * SQLite session paths passed at 240 characters but failed with error 14 at tested
-  259/260/266/280 lengths on host and guest, while managed creation passed. Exact
-  native stage and cutoff remain unproved. The short-path pass is not a fix; no
-  silent relocation is authorized. Product correction is frozen.
+  259/260/266/280 lengths on host and guest, while managed creation passed. Cause
+  (found December 1, 2026): native SQLite uses Win32 file calls, which keep the
+  classic 260-character limit unless the process declares `longPathAware` and
+  Windows long paths are enabled; saving also creates a `-journal` file 8
+  characters longer. The app and test runner now declare `longPathAware`. With
+  long paths enabled, a 300+ character session saves and reopens; with them off
+  (the Windows default), saving and opening raise `SessionPathTooLongException`
+  with a plain message instead of error 14. No silent relocation.
 * Full non-admin interactive workflows, operator review, physical Ethernet/source
   qualification, realistic timeout/cancel trials and Server 2022/2025 remain open.
 * Binary checksum equality proves artifact identity, not clean-source rebuild or
@@ -237,7 +252,7 @@ claim fidelity and privacy; it does not reaccept product behavior.
 | Term | Meaning |
 |---|---|
 | Foundation | Published Windows desktop/storage/inventory baseline; also distinguish the November 2 preservation/documentation work package. |
-| TCP preview | Unpublished overlay plus exact retained ZIP, distinct from public main and a release. |
+| TCP preview | TCP connect slice (issue #5), merged into the source December 1, 2026; the exact retained ZIP is not a release. |
 | Socket-connect duration | Monotonic duration of a single connect observation, including OS/socket scheduling. |
 | RTT | Packet round-trip interval; not what the preview measures. |
 | Stable adapter ID | OS-provided interface identity, not list position or proven physical egress. |

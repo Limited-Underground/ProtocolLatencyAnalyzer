@@ -8,13 +8,13 @@ public partial class App : Application
     public App()
     {
         var firstArgument = Environment.GetCommandLineArgs().Skip(1).FirstOrDefault();
-        if (Environment.GetEnvironmentVariable("PLA_TRACE_STARTUP") == "1" || firstArgument is "--smoke-check" or "--verify-storage" or "--render-preview" or "--verify-startup")
+        if (Environment.GetEnvironmentVariable("PLA_TRACE_STARTUP") == "1" || firstArgument is "--smoke-check" or "--verify-storage" or "--render-preview" or "--verify-startup" or "--verify-tcp-ui")
             Console.Error.WriteLine("validation: app-constructor");
     }
 
     protected override void OnStartup(StartupEventArgs e)
     {
-        var isValidation = e.Args.Length > 0 && e.Args[0] is "--smoke-check" or "--verify-storage" or "--render-preview" or "--verify-startup";
+        var isValidation = e.Args.Length > 0 && e.Args[0] is "--smoke-check" or "--verify-storage" or "--render-preview" or "--verify-startup" or "--verify-tcp-ui";
         void TraceValidation(string stage) { if (isValidation) Console.Error.WriteLine($"validation: {stage}"); }
         TraceValidation("entry");
         base.OnStartup(e);
@@ -23,6 +23,28 @@ public partial class App : Application
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
             try
             {
+                if (e.Args.Length == 1 && e.Args[0] == "--verify-tcp-ui")
+                {
+                    TraceValidation("tcp-ui-checks-begin");
+                    _ = Dispatcher.InvokeAsync(async () =>
+                    {
+                        try
+                        {
+                            await TcpDesktopTests.RunAsync().WaitAsync(TimeSpan.FromSeconds(60));
+                            TraceValidation("tcp-ui-checks-end");
+                            TraceValidation("shutdown-requested");
+                            Shutdown(0);
+                        }
+                        catch (Exception error)
+                        {
+                            Console.Error.WriteLine(error);
+                            TraceValidation("tcp-ui-validation-failed");
+                            TraceValidation("shutdown-requested");
+                            Shutdown(1);
+                        }
+                    });
+                    return;
+                }
                 if (e.Args.Length == 1 && e.Args[0] == "--verify-startup")
                 {
                     TraceValidation("normal-window-constructor-begin");

@@ -1,5 +1,18 @@
 # Capture-engine assessment
 
+## Current reading route
+
+Capture is unimplemented in both the public foundation and private TCP preview.
+The backend choices below remain research/proposals, not approved installation,
+privilege, driver or capture operations. TCP connect is an active socket
+measurement and does not add passive capture/reassembly. See
+[current architecture](ARCHITECTURE.md), [protocol scope](PROTOCOL_CAPABILITIES.md)
+and [the handoff](../CONTRIBUTING.md#current-handoff). Product behavior remains
+frozen; no backend investigation or installation is part of this documentation work.
+
+## Retained historical record
+
+
 No live capture, driver operation or packet-backend qualification has been performed. Phase 1 exposes unavailable states only.
 
 | Approach | Capability basis | Privilege/install | Main qualifications |

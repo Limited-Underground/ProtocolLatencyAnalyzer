@@ -1,6 +1,27 @@
 # Decision log
 
+## Current reading route
+
+D-001 through D-030 below are retained decisions in their original chronology.
+Read [the current handoff](../CONTRIBUTING.md#current-handoff) and
+[current architecture](ARCHITECTURE.md) before treating an old statement as
+implemented scope or execution authority.
+
+D-011's broader initial protocol proposal was followed by the bounded TCP-only
+approval/implementation described in the [TCP contract](ARCHITECTURE.md#tcp-measurement-contract--overlay-only);
+it does not approve the other engines. D-015 records visibility at creation,
+not a live visibility query. D-024 through D-030 retain historical VM, cleanup,
+reminder and background-work permissions; consumed grants and reminders do not
+authorize present execution. Documentation maintenance continues under its named
+scope while product development remains frozen. No technical decision ID is
+renumbered or erased.
+
+## Retained historical record
+
+
 Direct owner instructions supersede earlier proposals and queued-state text in the preserved intake handoff.
+
+Current visibility, October 25, 2026: the owner confirmed organization Project #2 should remain public. D-015 below records its private state at creation; it is preserved as history.
 
 | ID | Decision | Status / authority |
 |---|---|---|

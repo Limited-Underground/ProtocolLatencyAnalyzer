@@ -1,32 +1,79 @@
 # Phase 1 isolated Server evaluation plan
 
+## Current reading route
+
+This is a retained foundation-era isolated-evaluation plan and its dated resource,
+media and VM records. Old download, start, shutdown, deletion, cleanup and
+reminder approvals are historical/consumed; none is current VM or network authority.
+No evaluation lifetime, present resources or VM state is inferred from these
+snapshots. No VM operation or media download occurred in this documentation task.
+
+Use [current compatibility](COMPATIBILITY_MATRIX.md) and
+[the November 1 TCP result](validation/TCP_PREVIEW_SERVER2019_20261101.json) for
+later, partial Server 2019 qualification of the private overlay. That different
+guest's Administrator context does not inherit the older standard-user result.
+Server 2022/2025 TCP qualification remains open. The
+[current handoff](../CONTRIBUTING.md#current-handoff) owns execution boundaries;
+the [qualified source rebuild](BUILD_AND_RECOVERY.md#qualified-current-host-source-reconstruction-on-november-2-2026)
+adds no VM/runtime acceptance.
+
+## Retained historical record
+
+
 The owner authorized official Microsoft trial-image downloads, isolated Windows Server 2019/2022/2025 Desktop Experience VM qualification, and deletion of only newly created project evaluation resources afterward. Phase 1 remains open; Phase 2 has not started. The current dashboard and light styling are owner-accepted for Phase 1, without a final official brand-identity or future theme commitment.
 
 ## Current checkpoint and prerequisites
 
-The owner resumed bounded Phase 1 Server qualification, then requested internal-drive cleanup and use of internal SSDs for evaluation media/VMs. Internal relocation is complete. The Server 2019 trial has since reached its desktop and passed all four executable gates. Screen control remains paused until the owner releases the desktop; background Phase 1 work is authorized. This checkpoint performs evidence, documentation and tracker work only; no new GUI, UAC, VM lifecycle or download activity occurred. Full interactive acceptance, export-content inspection, evidence export and receipt-owned cleanup remain pending. The earlier **keep preparing; test later** direction and storage-preparation Off checkpoint are historical. Phase 2 remains unapproved.
+The owner authorized isolated Windows Server 2019, 2022 and 2025 Desktop
+Experience qualification using official evaluation images. The Server 2019
+trial reached the desktop, and the unchanged self-contained application
+package passed smoke, storage, render and real-window/dispatcher/closure as a
+standard user within the existing 60-second deadlines. The installed x64
+baseline is build 17763.3650, with image-provided KB5020627, KB5019966 and
+KB5020374; no updates, SDK or separate .NET runtime were installed.
 
-Official Microsoft image downloads total approximately 18.85 GB. Server 2019 completed at 5,652,088,832 bytes with local SHA-256 `6DAE072E7F78F4CCAB74A45341DE0D6E2D45C39BE25F1F5920A2AB4F51D7BCBB`; this identifies local integrity and is not a comparison against a published vendor digest. Server 2022 is paused at 3,189,714,944 of 5,044,094,976 bytes with its owned partial preserved; Server 2025 has not started. Download completion is preparation only. ISO inspection selected Standard Evaluation Desktop Experience version 10.0.17763.3650, and owned answer media was prepared. The first receipt-owned Server 2019 VM started under the memory guard with 4.70 GiB available at start. After an initial UEFI DVD boot failure, the owner manually restarted the trial and pressed a key; installation reached 21% preparing files. The trial was then Off for storage preparation and subsequently reached a running desktop. The initial boot behavior is consistent with a missed DVD prompt, not evidence of an application failure or a proven ISO defect.
+Narrow UI observations include canceled Save/Export dialogs and unsaved-change
+warnings, synthetic-session operations and configuration save/load without an
+observed error. Native Open-picker cancellation, exported-content inspection,
+full configuration round-trip and other listed workflows remain unverified.
+A noninteractive observer failed to see a window in the standard user's other
+session; cross-session observation is a supported explanation, not a proved
+cause. Keep the original failure evidence. None of the eight interactive
+checklist items is claimed fully complete. Evidence export and cleanup remain
+incomplete. Screen and VM work are paused until the owner releases them.
 
-The installed Server 2019 Standard Evaluation Desktop Experience baseline is x64 build 17763.3650, with image-provided KB5020627, KB5019966 and KB5020374 dated November 5, 2022. No updates, SDK or global .NET runtime were added. The offline evaluation receipt records LicenseStatus 2 and 14,391 grace minutes; no current production-patch or activation claim is made. The unchanged application ZIP `89b17ee349f72ee4698f52d5ec976043917f1bf7a48f1101aac120ee4535b0d9` passed smoke, storage, render and actual window/dispatcher/closure in 3.1960218, 0.3576986, 0.8068639 and 1.0698336 seconds respectively, all exit code 0 under their unchanged 60-second deadlines. Execution used a standard user with a medium-integrity token in a nonzero interactive session. See [sanitized Server 2019 results](validation/PHASE1_SERVER2019_RESULTS.json). The eight interactive checklist items, evidence export and cleanup remain pending; the executable passes do not complete per-OS acceptance.
+Server 2022 and 2025 evaluation media have local length and SHA-256 receipts,
+but no published vendor digest was compared. Download and custody do not
+qualify either OS. Installation, execution, interactive acceptance and cleanup
+remain pending. The Server 2019 evaluation baseline is not a current patched
+or activated production baseline. Windows 11 host evidence is separate; a
+fresh Windows 11 VM is not an added mandatory Phase 1 gate.
 
-The observer failed to detect a visibly usable application: its noninteractive session-zero check reported no main-window handle for the standard user's process in another session, while the matching console application responded. Exact task/process/session correlation and console observations support a cross-session observation limitation as an explanation; the precise causal mechanism is not proved. The observer-only reconciliation at 2026-10-16T01:36:27.6705874Z remains unchanged. The GUI-progress receipt at 2026-10-16T01:39:23.3620000Z links it and records seven passed narrow cases; a separate background checkpoint at 2026-10-16T02:25:14.1791161Z links the original receipts by hash and records later console observations and the owner pause. Preserve the earlier review-launcher failure and timeout receipts and their original acceptance flags.
-
-Before the owner pause, the initial dashboard and layout fit with scrolling were observed, with no measured samples and unavailable capture; display-adapter metadata reported 1024x768, while effective display scaling remains unverified. With the session-name field focused, Ctrl+S directory-picker and Ctrl+E export-dialog cancellation preserved state, as did Ctrl+N and Ctrl+O unsaved-changes-warning cancellation. The native Open file picker was not reached or canceled, so that grouped checklist item remains partial and no whole checklist item is claimed complete. Synthetic-session rename/save, dirty-state clearing, demonstration labels and truthful Disconnected/NotPresent adapter labels were observed. Metadata export completed in the UI, but its actual file contents remain uninspected. Later console observations, preserved in the separate background checkpoint, recorded successful configuration save and load with no observed error; full round-trip verification is incomplete. Escape stopped further UI work. Session reopen/restoration, configuration rejection and unavailable-adapter behavior, exported-content exclusions, read-only/malformed-file preservation, close/discard/reopen and cleanup still require evidence.
-
-Hyper-V is installed and running; an elevated read-only inventory succeeded and recorded five protected preexisting VMs. No host setting was changed. The management access method is validated; lifecycle commands still use ordinary Windows UAC consent under the existing authorization. No feature installation, host reboot, or host networking change is planned.
-
-The host has about 15.9 GiB RAM. Following the owner's independent VM shutdown, memory availability fluctuated and previously prevented creation. The refreshed elevated preflight at 23:38 UTC on October 15 found all five preexisting VMs Off and 4.72 GiB available RAM; those protected VMs were also verified unchanged at the later guest-readiness check. The selected guest uses 3 GiB fixed RAM, with a start guard of at least 4.5 GiB available to retain 1.5 GiB host headroom. The prior 3.7 GiB snapshot blocked another start at the storage-preparation checkpoint; it is not the current qualification state. Recheck before each future creation and start; an earlier passing snapshot does not bypass it. Do not close owner applications or stop/start any preexisting VM. Resource constraints are distinct from application failures.
-
-The original evaluation media and VM storage used the external USB HDD. The owner directed internal storage instead. Supported NuGet HTTP and npm cache cleanup removed 1,120,632,118 and 162,954,467 logical bytes respectively. A separate allowlisted cleanup removed 59,252 files totaling 25,605,578,182 bytes (23.85 GiB) from eight disposable build-download cache roots, retaining exact private cleanup receipts. Windows component cleanup completed with servicing result S_OK and no reboot; a separate reconciliation receipt records completion because the original wrapper receipt was incomplete. The post-relocation free-space snapshot was approximately 50.58 GiB on the internal NVMe volume and 91.02 GiB on the internal SATA SSD volume. Those figures include the owner's independent file moves and are not attributed solely to cleanup. Media copy to the NVMe volume completed: the full 2019 ISO and preserved 2022 partial passed source/destination SHA-256 verification, with originals retained. VM relocation to the SATA SSD is complete. At that checkpoint, the 3,997,171,712-byte VHDX was verified on internal storage, internal installation/answer media were attached, the trial was Off and all five protected preexisting VMs were verified unchanged. The first attempt failed during Hyper-V parameter conversion before storage copying; an explicit string conversion corrected the parameter issue, and a guarded retry completed with separate reconciliation evidence while retaining the failed receipt. This was preparation, not application execution. The 2022 partial remains paused on internal storage, Server 2025 has not started and no bulk-download worker was active at that checkpoint. Subsequent Server 2019 execution is recorded separately above. Storage preparation did not require restarting the host OS. Recheck capacity before copying/relocating or resuming downloads. Do not remove original media until destination length/hash and ownership verification succeeds.
-
-Run one VM at a time: 2 vCPUs, 3 GiB fixed RAM, one 64 GiB dynamic VHDX, Generation 2, Microsoft Windows Secure Boot template, automatic checkpoints disabled. Desktop Experience's 2 GiB minimum/4 GiB recommendation makes this a constrained functional test, not a performance baseline. Include one disconnected virtual Ethernet NIC for adapter coverage, without host/guest switch connection. Do not create/change host switches, routes, adapters, features, or preexisting VM settings. If the official image cannot boot/install under this configuration, record the exact blocker and review the plan rather than silently weakening it.
+For any resumed guest operation, first confirm current authorization, exact
+receipt-owned resources and available capacity. Run one guest at a time with
+2 vCPUs, 3 GiB fixed RAM, one 64 GiB dynamic disk, Generation 2, the Microsoft
+Windows Secure Boot template, automatic checkpoints disabled and one
+disconnected Ethernet NIC. Require at least 4.5 GiB free host RAM before each
+creation or start. Do not alter preexisting VMs, host networking or protected
+owner applications to satisfy the guard. A resource shortfall is a preparation
+blocker, not an application test failure.
 
 ## Inventory and ownership controls
 
-Before any VM mutation, inventory existing VM identities, attached disks, and resolved storage paths. Retain that protected inventory privately. The original `.artifacts/server-evaluations` ownership receipts remain historical evidence. Internal storage must use fixed, explicitly allowlisted evaluation roots recorded in new private receipts, with a dedicated per-OS or per-run child directory. Refuse collisions, reparse-point escapes and paths outside those roots. Before relocation, verify the exact owned VM is Off, its attached disks are exclusively owned, and the protected inventory remains intact. Preserve original receipts and write a separate relocation receipt linking original and verified destination paths; do not rewrite ownership history or move a live disk with generic file commands. Retain exact VM ID, resolved storage paths, creation/relocation times, hashes and ownership privately. Never record credentials, private paths, or VM IDs in public results.
+Before any evaluation resource mutation, inventory preexisting VM identities,
+attached disks and resolved storage paths, and retain that protected inventory
+privately. Use fixed, explicitly allowlisted evaluation roots with a dedicated
+child directory per OS or run. Resolve every path and refuse collisions,
+reparse-point escapes or targets outside those roots. Verify the target and
+its attached disks and media belong exclusively to this evaluation; never
+relocate a live disk with generic file operations. Preserve original and later
+relocation receipts without rewriting ownership history. Keep exact resource
+identifiers, paths, hashes and cleanup receipts private.
 
-Use the same immutable self-contained application ZIP for each OS and record its SHA-256. No SDK or separately installed .NET runtime is allowed in the guest. Transfer only the package and synthetic fixtures through a project-owned offline medium; keep the guest NIC disconnected. The application package may contain runtimes/native libraries as published. Do not import owner sessions, captures, credentials, or other project data.
+Transfer only the immutable self-contained package and synthetic fixtures into
+the offline guest. Do not install an SDK or separate .NET runtime, and do not
+import owner sessions, captures or credentials. Uncertain ownership, path
+identity or restore state stops mutation and cleanup.
 
 ## Four qualification gates per operating system
 
@@ -54,6 +101,4 @@ Retain all failures, deadlines and environment limitations; do not lengthen dead
 
 ## Cleanup and reporting
 
-Export evidence before cleanup. Resolve and verify every cleanup target remains beneath its fixed receipt-owned evaluation root; match each VM by its exact creation-receipt ID and any verified relocation receipt, and confirm attached disks are exclusively owned by it. Remove only that VM and its allowlisted disks/media/test artifacts after use. Never delete preexisting VMs/disks, shared directories, owner data, or artifacts with uncertain ownership. If ownership or deletion is uncertain, stop cleanup and report retained resources rather than broadening deletion. Preserve evidence and cleanup receipts outside the disposable per-VM directories. Separately requested project-migration housekeeping does not establish that staged copies are complete or make unverified source projects disposable.
-
-Public results include OS/edition/build/patch/evaluation baseline, package hash, standard-user status, gate timings/outcomes, unresolved limitations, and cleanup confirmation without private paths/VM IDs/credentials. Download, installation, test execution, acceptance, and deletion are separate states. Keep issue #3 clean-machine qualification pending until relevant evidence exists; issue #4 can show evaluation preparation In Progress with OS results still Needs Testing. A fresh Server installation establishes clean-machine evidence for that Server baseline only. Fresh Windows 11 VM coverage is unestablished, not an added mandatory gate: current Windows 11 host evidence remains valid. Bounded Phase 1 acceptance may combine that evidence with qualified clean Servers; broader Windows releases and production configurations remain distinct.
+Export evidence before cleanup. Resolve and verify every cleanup target remains beneath its fixed receipt-owned evaluation root; match each VM by its exact creation-receipt ID and any verified relocation receipt, and confirm attached disks are exclusively owned by it. Remove only that VM and its allowlisted disks/media/test artifacts after use. Never delete preexisting VMs/disks, shared directories, owner data, or artifacts with uncertain ownership. If ownership or deletion is uncertain, stop cleanup and report retained resources rather than broadening deletion. Preserve evidence and cleanup receipts outside the disposable per-VM directories. Public results include OS/edition/build/patch/evaluation baseline, package hash, standard-user status, gate timings/outcomes, unresolved limitations, and cleanup confirmation without private paths/VM IDs/credentials. Download, installation, test execution, acceptance, and deletion are separate states. Keep issue #3 clean-machine qualification pending until relevant evidence exists; issue #4 can show evaluation preparation In Progress with OS results still Needs Testing. A fresh Server installation establishes clean-machine evidence for that Server baseline only. Fresh Windows 11 VM coverage is unestablished, not an added mandatory gate: current Windows 11 host evidence remains valid. Bounded Phase 1 acceptance may combine that evidence with qualified clean Servers; broader Windows releases and production configurations remain distinct.

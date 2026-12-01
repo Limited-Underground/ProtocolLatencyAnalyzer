@@ -1,5 +1,20 @@
 # Dependencies
 
+## Current reading route
+
+The locked application graph below is retained; no dependency was upgraded.
+The [qualified source reconstruction](BUILD_AND_RECOVERY.md#qualified-current-host-source-reconstruction-on-november-2-2026)
+verified six unique SQLite-related application lock identities and captured ten
+fresh NuGet archives including runtime packs. Six application packages and ten
+cold-build archives describe different input sets. Installed SDK/packs remain
+declared host inputs, without a full SDK archive/hash or hermetic-toolchain proof.
+Default warm cache paths below are not evidence of a cold restore. Supplier
+availability, licensing and security remain separate review concerns.
+Use [the current handoff](../CONTRIBUTING.md#current-handoff) before execution.
+
+## Retained historical record
+
+
 The owner selected Apache-2.0 for the application. This is distinct from third-party terms. No capture, charting, web UI, MVVM toolkit, or test framework package is used in Phase 1.
 
 The restored application lockfiles resolve exactly six SQLite-related package IDs:
