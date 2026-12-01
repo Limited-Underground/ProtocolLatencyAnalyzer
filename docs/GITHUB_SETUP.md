@@ -21,7 +21,7 @@ Owner-authorized source publication and tracker reconciliation: October 15, 2026
 
 - Public Apache-2.0 repository: https://github.com/Limited-Underground/ProtocolLatencyAnalyzer
 - Default branch: main; source history preserves the existing repository license commit.
-- Private Project: https://github.com/orgs/Limited-Underground/projects/2
+- Public Project (owner-confirmed October 25, 2026): https://github.com/orgs/Limited-Underground/projects/2
 - Six phase milestones, ten repository issues and ten linked Project items.
 - Status options: Todo, In Progress, Blocked, Done.
 - Phase and Validation fields distinguish implementation, host checks, target-OS testing and owner review.
