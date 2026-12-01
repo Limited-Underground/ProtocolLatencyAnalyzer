@@ -27,8 +27,8 @@ This portable reading path requires no chat history, private skill or model memo
 ### Source, evidence and limits
 
 Since the December 1, 2026 merge, a plain checkout contains the foundation and
-the TCP preview. All 35 code, script, project and lock files in the merged source
-match the SHA-256 values in the
+the TCP preview. At the merge commit, all 35 code, script, project and lock files
+matched the SHA-256 values in the
 [lineage manifest](docs/validation/FOUNDATION_LINEAGE_20261102.json), which still
 pins the exact accepted ZIP. The merge was checked with a locked Release build
 (0 warnings), `scripts/Test.ps1` (41 foundation + 186 TCP checks) and the app's

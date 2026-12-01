@@ -14,7 +14,7 @@ recovery and acceptance limits remain open.
 | Profile | Exact input | What a fresh reader receives |
 |---|---|---|
 | Published foundation | Public repository `Limited-Underground/ProtocolLatencyAnalyzer`, main `3c8367f3d4a6780061046c551df0d4a6f40e8447` | WPF inventory/session/configuration foundation; no TCP engine. Only progress documentation differs from application base `5abeb7f`. |
-| One source (December 1, 2026) | `main` after the one-source merge | Foundation plus TCP preview. All 35 pinned files match [lineage](validation/FOUNDATION_LINEAGE_20261102.json); a plain clone is enough. |
+| One source (December 1, 2026) | `main` after the one-source merge | Foundation plus TCP preview. All 35 pinned files matched [lineage](validation/FOUNDATION_LINEAGE_20261102.json) at the merge commit; later fixes change some. A plain clone is enough. |
 | TCP preview before the merge | Implementation base `5abeb7f67cb46a53263acdce25f86661b91213f0` plus the separately preserved full TCP/desktop/packaging overlay | Historical route; kept for the sealed checkpoint. |
 | Accepted binary | `ProtocolLatencyAnalyzer-0.1.0-win-x64-tcp-preview-20261029-r2.zip` | Exact unpublished self-contained candidate; not a rebuild or release. |
 
