@@ -1,6 +1,6 @@
 # Build, packaging and recovery
 
-Read the [frozen current handoff](../CONTRIBUTING.md) and
+Read the [current handoff](../CONTRIBUTING.md) and
 [architecture](ARCHITECTURE.md). These procedures explain declared inputs; they
 do not start a product build/restore/launch without the foundation resource slot
 or grant network, VM, installation, release or deployment authority.
@@ -14,14 +14,15 @@ recovery and acceptance limits remain open.
 | Profile | Exact input | What a fresh reader receives |
 |---|---|---|
 | Published foundation | Public repository `Limited-Underground/ProtocolLatencyAnalyzer`, main `3c8367f3d4a6780061046c551df0d4a6f40e8447` | WPF inventory/session/configuration foundation; no TCP engine. Only progress documentation differs from application base `5abeb7f`. |
-| Frozen TCP preview | Implementation base `5abeb7f67cb46a53263acdce25f86661b91213f0` plus the separately preserved full TCP/desktop/packaging overlay | Exact source files pinned in [lineage](validation/FOUNDATION_LINEAGE_20261102.json). Not remotely published; a plain Git clone is insufficient. |
+| One source (December 1, 2026) | `main` after the one-source merge | Foundation plus TCP preview. All 35 pinned files match [lineage](validation/FOUNDATION_LINEAGE_20261102.json); a plain clone is enough. |
+| TCP preview before the merge | Implementation base `5abeb7f67cb46a53263acdce25f86661b91213f0` plus the separately preserved full TCP/desktop/packaging overlay | Historical route; kept for the sealed checkpoint. |
 | Accepted binary | `ProtocolLatencyAnalyzer-0.1.0-win-x64-tcp-preview-20261029-r2.zip` | Exact unpublished self-contained candidate; not a rebuild or release. |
 
 Do not apply headless, desktop and later packaging patches blindly in sequence:
 some patch contexts are historical and overlap. Prefer the manifest-verified full
 source snapshot for the final preview; retain individual patches as provenance.
-The documentation candidate changes no product code and does not integrate this
-snapshot into main.
+Since December 1, 2026 that snapshot is merged; the patch notes above apply only
+to rebuilding the sealed checkpoint by hand.
 
 ## Environment and dependencies
 

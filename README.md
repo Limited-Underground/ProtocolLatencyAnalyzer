@@ -1,34 +1,37 @@
 # Protocol Latency Analyzer
 
-Windows-first portable diagnostics by Limited Underground. **Product development
-is frozen indefinitely; authorized documentation maintenance continues.** Start
-with [the current handoff](CONTRIBUTING.md#current-handoff),
-[architecture and measurement boundaries](docs/ARCHITECTURE.md), and
-[build and recovery](docs/BUILD_AND_RECOVERY.md).
+Windows-first portable network diagnostics by Limited Underground.
 
-| Source profile | Implemented functionality | Evidence boundary |
-|---|---|---|
-| Public foundation | WPF dashboard, read-only Ethernet inventory, explicit JSON configuration and SQLite sessions | Foundation source, not a TCP engine |
-| Preserved private TCP preview | Explicit Ethernet source/address and numeric IPv4/port; Start/Cancel; one bounded TCP connect; truthful success/failure presentation | Separately preserved uncommitted overlay and accepted ZIP; not integrated into public main |
-| November 2 source reconstruction | Locked current-host publish of the sealed preview source | [Qualified evidence](docs/BUILD_AND_RECOVERY.md#qualified-current-host-source-reconstruction-on-november-2-2026), not clean-machine/runtime/release acceptance |
+## Current state — December 1, 2026
 
-The [lineage record](docs/validation/FOUNDATION_LINEAGE_20261102.json),
-[compatibility matrix](docs/COMPATIBILITY_MATRIX.md) and
-[partial TCP Server 2019 result](docs/validation/TCP_PREVIEW_SERVER2019_20261101.json)
-keep those identities distinct. [Project #2](https://github.com/orgs/Limited-Underground/projects/2)
-owns live task status. For requirements, interfaces, security, testing and release
-roles use the [reading map](CONTRIBUTING.md#current-handoff); for AI contributors
-[AGENTS](AGENTS.md) is a short adapter to the same rules.
+- **One source.** `main` now holds everything: the desktop foundation, the TCP
+  connect preview from [issue #5](https://github.com/Limited-Underground/ProtocolLatencyAnalyzer/issues/5) and its packaging fixes. Until now
+  the TCP preview existed only as uncommitted changes on my PC, and two
+  documentation commits had never been published. I merged all three; their
+  history is kept in the merge commits.
+- **What works.** WPF dashboard, read-only Ethernet inventory, explicit JSON
+  configuration and SQLite sessions, and one explicitly started TCP connect over
+  numeric IPv4 with Start/Cancel and honest success/failure results.
+- **Checks.** `scripts/Test.ps1` runs 41 foundation and 186 deterministic TCP checks.
+  The built app's `--verify-tcp-ui` mode runs 86 WPF control checks. None of them
+  send network traffic.
+- **Status.** New features are parked while I finish another project. Work that
+  needs no hardware (documentation, tests, fixes) continues. Open gates:
+  [#3](https://github.com/Limited-Underground/ProtocolLatencyAnalyzer/issues/3) portable package and host checks, [#4](https://github.com/Limited-Underground/ProtocolLatencyAnalyzer/issues/4) target-OS
+  acceptance, and my review of the TCP slice in #5.
+- **Known defect.** Saving a session fails with SQLite error 14 when the session
+  file path is 259 characters or longer (240 passed). Keep the data folder short.
 
-Documentation checks require only Python's standard library:
+Read next: [the handoff](CONTRIBUTING.md#current-handoff),
+[architecture and measurement limits](docs/ARCHITECTURE.md) and
+[build and recovery](docs/BUILD_AND_RECOVERY.md). [Project #2](https://github.com/orgs/Limited-Underground/projects/2) tracks tasks.
+AI contributors start with [AGENTS](AGENTS.md).
+
+Documentation checks need only Python's standard library:
 
 ```text
 python scripts/Check-Documentation.py --self-test
 ```
-
-Build/test/package/app commands below are retained foundation procedures. Use the
-[current build guide](docs/BUILD_AND_RECOVERY.md#locked-build-and-focused-verification)
-and explicit current execution authority before choosing any such route.
 
 ## Retained historical record
 

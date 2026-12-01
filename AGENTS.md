@@ -1,15 +1,15 @@
 # Protocol Latency Analyzer contributor adapter
 
 Read [README](README.md), then [the current handoff and working rules](CONTRIBUTING.md)
-before changing anything. They own source identity, freeze boundaries, task scope,
-preservation and publication gates for human and automated contributors.
+before changing anything. They hold the source state, task scope and limits for
+human and automated contributors.
 
-Product development is frozen. Authorized documentation maintenance may proceed
-only in its assigned file scope. Historical approvals are not current execution
-authority. Preserve dirty work and dated evidence; do not integrate the private
-TCP overlay into the public foundation.
+Since December 1, 2026 there is one source: `main` includes the TCP connect
+preview. New product features are parked; work that needs no hardware
+(documentation, tests, fixes) may proceed. Work on a topic branch and open a pull
+request; the owner merges. Network trials against real targets, VM work, releases
+and deployments need the owner's go-ahead each time.
 
-For documentation-only edits, run `python scripts/Check-Documentation.py --self-test`.
-Do not run build/package/app/VM/network operations merely to validate prose.
-No skill, private tool or AI assistant is required. Follow the handoff's exact
-review/publication gate and proportional housekeeping closeout.
+Checks: `python scripts/Check-Documentation.py --self-test` for documentation;
+`scripts/Test.ps1` for code changes. No skill, private tool or AI assistant is
+required.

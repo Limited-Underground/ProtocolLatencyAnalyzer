@@ -2,8 +2,7 @@
 
 ## Current reading route
 
-The public foundation has no active protocol engine. The preserved, unpublished
-preview implements **TCP connect over numeric IPv4 only**, with explicit Ethernet
+Since December 1, 2026 the source includes the TCP preview, which implements **TCP connect over numeric IPv4 only**, with explicit Ethernet
 adapter/address, explicit destination/port, one attempt and no retries. Its timeout
 defaults to 3000 ms with 100–10000 ms bounds. Success reports monotonic connect
 duration; failures report unavailable latency and classified outcomes. It is not

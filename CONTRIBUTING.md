@@ -2,18 +2,19 @@
 
 ## Current handoff
 
-**November 3, 2026: product development remains frozen indefinitely.** The owner
-clarified that the freeze does not stop authorized documentation maintenance.
-Preservation, recovery tooling and isolated validation still require their named
-scope and prerequisites. Historical feature approvals and physical grants do not
-resume product work. This handoff grants no build, app launch, network target trial,
-VM lifecycle, installation, release or deployment operation.
+**December 1, 2026: one source; features parked, no-hardware work continues.**
+The TCP connect preview, its desktop panel and its packaging fixes are now merged
+into the repository; before this they were an uncommitted overlay on the owner's
+PC. New product features stay parked until the owner resumes them. Documentation,
+tests and fixes that need no hardware may proceed on a topic branch with a pull
+request. Real network target trials, VM work, installation, releases and
+deployments still need the owner's go-ahead each time.
 
 This portable reading path requires no chat history, private skill or model memory:
 
 | Reading need | Maintained route | Scope |
 |---|---|---|
-| Purpose and source profiles | [README](README.md) | Public foundation versus unpublished TCP preview |
+| Purpose and current state | [README](README.md) | What works, open gates, known defect |
 | Architecture and interfaces | [Architecture](docs/ARCHITECTURE.md) | Twelve arc42 sections; TCP contract, storage and platform boundaries |
 | Requirements and release gates | [Phase 1 acceptance](docs/PHASE1_ACCEPTANCE.md), [protocol scope](docs/PROTOCOL_CAPABILITIES.md) | Original criteria retained; later TCP evidence identified separately |
 | Security and privacy | [Architecture risks](docs/ARCHITECTURE.md#11-risks-and-technical-debt), [data rules below](#data-security-and-housekeeping), [risk register](docs/RISK_REGISTER.md) | Explicit targets/data, bounded diagnostics and unresolved gaps |
@@ -25,14 +26,15 @@ This portable reading path requires no chat history, private skill or model memo
 
 ### Source, evidence and limits
 
-The documentation topic starts from public main
-`3c8367f3d4a6780061046c551df0d4a6f40e8447`; application source is unchanged from
-`5abeb7f67cb46a53263acdce25f86661b91213f0`. TCP executor/desktop and packaging
-fixes remain a separately preserved **uncommitted overlay**, not merged code.
-A plain public-main checkout has the desktop foundation, not the TCP preview.
-The [lineage manifest](docs/validation/FOUNDATION_LINEAGE_20261102.json) pins the
-overlay, retained patches and exact accepted ZIP. This documentation does not
-integrate that source or change the immutable package.
+Since the December 1, 2026 merge, a plain checkout contains the foundation and
+the TCP preview. All 35 code, script, project and lock files in the merged source
+match the SHA-256 values in the
+[lineage manifest](docs/validation/FOUNDATION_LINEAGE_20261102.json), which still
+pins the exact accepted ZIP. The merge was checked with a locked Release build
+(0 warnings), `scripts/Test.ps1` (41 foundation + 186 TCP checks) and the app's
+`--verify-tcp-ui` (86 checks) and `--smoke-check` modes. Earlier statements below
+and in dated records that call the preview "unpublished" or an "uncommitted
+overlay" describe the state before that merge.
 
 Retained implementation evidence records 41 foundation, 186 deterministic TCP and
 86 actual WPF-control checks. Eight real loopback assertions are separate.
@@ -55,22 +57,18 @@ Open release boundaries include SQLite error 14 on longer paths (failure stage
 and exact cutoff unresolved), non-admin native workflows, operator acceptance,
 actual Ethernet/source behavior, realistic network timeout/cancellation and
 Server 2022/2025 qualification. No defensible whole-product percentage is available.
-Product correction and execution remain frozen unless separately authorized.
+Fixing these is allowed where no hardware is needed; target trials need the owner.
 
 ### Next safe action and ownership
 
-The existing PLA owner maintains product facts. The foundation coordinator owns
-common standards, portfolio/freeze tracking and handbook assembly. Current work is
-local documentation reconciliation. Freeze the exact delta and evidence for the
-coordinator's allocated fresh-reader review, then wait for its explicit publication
-release. Do not self-assign another reviewer or execution slot.
+The owner decides scope, priority, merges, releases and anything touching real
+networks, VMs or devices. Contributors work on a topic branch and open a pull
+request that names its GitHub issue (`Closes #n` or `Part of #n`).
 
-PR #13 is existing dated review history, not a standing publication grant or an
-assertion of live PR state. This maintenance task permits no remote query, commit,
-push, PR change, merge or release. Earlier permission for a specific documentation
-commit does not publish later edits automatically. Separate authorization must name
-the exact reviewed delta and operation. A resource slot alone grants no product,
-network, VM lifecycle or release authority.
+No-hardware next steps: the SQLite long-path defect (reproduce in a unit test,
+then fix or give a clear error), and keeping these documents short and current.
+Hardware or owner steps: #3 package checks on a host, #4 Server 2022/2025
+acceptance, actual Ethernet source/target trials, and owner review of #5.
 
 ## Working rules
 
