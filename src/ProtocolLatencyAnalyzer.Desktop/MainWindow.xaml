@@ -22,7 +22,7 @@
     <StackPanel><TextBlock Text="Protocol Latency Analyzer" FontWeight="Bold" FontSize="21"/><TextBlock Text="By Limited Underground  •  Portable Windows foundation" FontSize="12" Margin="0,3,0,0"/></StackPanel>
    </Grid>
   </Border>
-  <Border DockPanel.Dock="Bottom" Background="#EAF0F6" Padding="14,7"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="{Binding Status}"/><TextBlock Grid.Column="1" Text="Phase 1 • No acquisition engine"/></Grid></Border>
+  <Border DockPanel.Dock="Bottom" Background="#EAF0F6" Padding="14,7"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="{Binding Status}"/><TextBlock Grid.Column="1" Text="TCP IPv4 • explicit start only"/></Grid></Border>
   <Border DockPanel.Dock="Left" Width="188" Background="#EAF0F6" BorderBrush="#D4E0EA" BorderThickness="0,0,1,0">
    <DockPanel Margin="8"><StackPanel DockPanel.Dock="Bottom" Margin="8,15"><TextBlock Text="Foundation preview" FontWeight="SemiBold"/><TextBlock Text="Official brand assets pending" FontSize="11" Margin="0,5,0,0"/></StackPanel>
     <ListBox x:Name="Navigation" SelectionChanged="Navigation_SelectionChanged" BorderThickness="0" Background="Transparent" SelectedIndex="0" FontSize="14"><ListBox.ItemContainerStyle><Style TargetType="ListBoxItem"><Setter Property="Padding" Value="10,12"/><Setter Property="Margin" Value="0,2"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/></Style></ListBox.ItemContainerStyle><ListBoxItem Content="Dashboard"/><ListBoxItem Content="Active Tests"/><ListBoxItem Content="Custom Messages"/><ListBoxItem Content="Passive Capture"/><ListBoxItem Content="Protocol Explorer"/><ListBoxItem Content="Sessions"/><ListBoxItem Content="Reports"/><ListBoxItem Content="Settings"/><ListBoxItem Content="About"/></ListBox>
@@ -30,10 +30,10 @@
   </Border>
   <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel Margin="10">
    <Border Background="#FFF3D6" BorderBrush="#E4BE65" BorderThickness="1" CornerRadius="4" Padding="10" Margin="5" Visibility="{Binding DemoVisibility}"><TextBlock Text="DEMONSTRATION — synthetic preview only. No traffic is sent or captured. Preview readings are not saved as session measurements." FontWeight="SemiBold"/></Border>
-   <Grid Margin="6,8"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><StackPanel><TextBlock Text="{Binding PageTitle}" FontSize="25" FontWeight="Bold"/><TextBlock Text="{Binding PageSubtitle}" Margin="0,4,0,0"/></StackPanel><CheckBox Grid.Column="1" Content="Show demonstration preview" IsChecked="{Binding IsDemo}" VerticalAlignment="Center" Margin="10"/></Grid>
+   <Grid Margin="6,8"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><StackPanel><TextBlock Text="{Binding PageTitle}" FontSize="25" FontWeight="Bold"/><TextBlock Text="{Binding PageSubtitle}" Margin="0,4,0,0"/></StackPanel><CheckBox Grid.Column="1" Content="Show demonstration preview" IsChecked="{Binding IsDemo}" IsEnabled="{Binding TcpInputsEnabled}" VerticalAlignment="Center" Margin="10"/></Grid>
    <StackPanel x:Name="DashboardPanel">
     <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
-     <Border Style="{StaticResource Card}"><StackPanel><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="Ethernet interface" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,10,0"/><ComboBox Grid.Column="1" ItemsSource="{Binding Interfaces}" SelectedItem="{Binding SelectedInterface}" DisplayMemberPath="DisplayName" MinHeight="28"/><Button Grid.Column="2" Content="Refresh" Click="Refresh_Click"/></Grid><TextBlock Text="{Binding InterfaceGuidance}" Margin="0,6,0,0" FontSize="12" FontWeight="SemiBold"/><Expander Header="Adapter details" IsExpanded="False" Margin="0,4,0,0"><TextBlock Text="{Binding InterfaceDetails}" Margin="0,5,0,0" FontSize="12"/></Expander><TextBlock Text="Link status only • destination route unverified" ToolTip="Connected means the link is up. Suggestions use local adapter metadata; traffic, Internet access and destination route are unverified. Selection records context only." FontSize="11" Margin="0,3,0,0"/></StackPanel></Border>
+     <Border Style="{StaticResource Card}"><StackPanel><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="Ethernet interface" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,10,0"/><ComboBox Grid.Column="1" ItemsSource="{Binding Interfaces}" SelectedItem="{Binding SelectedInterface}" IsEnabled="{Binding TcpInputsEnabled}" DisplayMemberPath="DisplayName" MinHeight="28"/><Button Grid.Column="2" Content="Refresh" Click="Refresh_Click" IsEnabled="{Binding TcpInputsEnabled}"/></Grid><TextBlock Text="{Binding InterfaceGuidance}" Margin="0,6,0,0" FontSize="12" FontWeight="SemiBold"/><Expander Header="Adapter details" IsExpanded="False" Margin="0,4,0,0"><TextBlock Text="{Binding InterfaceDetails}" Margin="0,5,0,0" FontSize="12"/></Expander><TextBlock Text="Link status only • destination route unverified" ToolTip="Connected means the link is up. Suggestions use local adapter metadata; traffic, Internet access and destination route are unverified. Selection records context only." FontSize="11" Margin="0,3,0,0"/></StackPanel></Border>
      <Border Grid.Column="1" Style="{StaticResource Card}"><StackPanel><DockPanel><TextBlock Text="Capture engine" FontWeight="SemiBold" Margin="0,0,15,0"/><TextBlock Text="Unavailable • not implemented"/></DockPanel><TextBlock Text="Native capture qualification is pending. No driver detection or capture has run." FontSize="12" Margin="0,8,0,0"/></StackPanel></Border>
     </Grid>
     <UniformGrid Columns="6" x:Name="Metrics"/>
@@ -43,7 +43,7 @@
     </Grid>
     <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
      <Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource Heading}" Text="Recent events"/><DataGrid ItemsSource="{Binding Events}" Height="115"><DataGrid.Columns><DataGridTextColumn Header="Context" Binding="{Binding Context}" Width="150" MinWidth="130"/><DataGridTextColumn Header="Details" Binding="{Binding Detail}" Width="350" MinWidth="250"/></DataGrid.Columns></DataGrid></StackPanel></Border>
-     <Border Grid.Column="1" Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource Heading}" Text="Active tests"/><TextBlock Text="No tests running. Protocol execution is a later milestone."/><Button Content="View active-test milestone" Tag="Active Tests" Click="Go_Click" HorizontalAlignment="Left" Margin="0,15,0,0"/></StackPanel></Border>
+     <Border Grid.Column="1" Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource Heading}" Text="Active tests"/><TextBlock Text="TCP IPv4 connect is available with explicit source and target selection."/><Button Content="Open TCP active test" Tag="Active Tests" Click="Go_Click" HorizontalAlignment="Left" Margin="0,15,0,0"/></StackPanel></Border>
     </Grid>
     <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="0.8*"/></Grid.ColumnDefinitions>
      <Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource Heading}" Text="Packet capture • summary"/><TextBlock Text="Packets: unavailable&#10;Bytes: unavailable&#10;Capture drops: unavailable&#10;Capture state: not implemented" LineHeight="24"/></StackPanel></Border>
@@ -51,6 +51,35 @@
      <Border Grid.Column="2" Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource Heading}" Text="Quick actions"/><Button Content="Active tests" Tag="Active Tests" Click="Go_Click"/><Button Content="Custom messages" Tag="Custom Messages" Click="Go_Click"/><Button Content="Passive capture" Tag="Passive Capture" Click="Go_Click"/><Button Content="Session details" Tag="Sessions" Click="Go_Click"/></StackPanel></Border>
     </Grid>
    </StackPanel>
+   <Border x:Name="TcpPanel" Style="{StaticResource Card}" Visibility="Collapsed">
+    <StackPanel>
+     <TextBlock Style="{StaticResource Heading}" Text="TCP IPv4 connect"/>
+     <TextBlock Text="One explicit connection attempt • no application payload, DNS or TLS • no measurement storage/export" TextWrapping="Wrap" Margin="0,0,0,12"/>
+     <Grid IsEnabled="{Binding TcpInputsEnabled}" MaxWidth="850" HorizontalAlignment="Left">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="170"/><ColumnDefinition Width="*" MinWidth="320"/></Grid.ColumnDefinitions>
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <Label Content="Ethernet adapter" Target="{Binding ElementName=TcpAdapterCombo}"/>
+      <ComboBox x:Name="TcpAdapterCombo" Grid.Column="1" ItemsSource="{Binding Interfaces}" SelectedItem="{Binding SelectedInterface}" DisplayMemberPath="DisplayName" MinHeight="28" Margin="0,0,0,8"/>
+      <Label Grid.Row="1" Content="Source IPv4 address" Target="{Binding ElementName=TcpSourceCombo}"/>
+      <ComboBox x:Name="TcpSourceCombo" Grid.Row="1" Grid.Column="1" ItemsSource="{Binding TcpSourceAddresses}" SelectedItem="{Binding TcpSourceAddress}" MinHeight="28" Margin="0,0,0,8"/>
+      <Label Grid.Row="2" Content="Target IPv4 address" Target="{Binding ElementName=TcpTargetInput}"/>
+      <TextBox x:Name="TcpTargetInput" Grid.Row="2" Grid.Column="1" Text="{Binding TcpTargetAddress, UpdateSourceTrigger=PropertyChanged}" MaxLength="15" MinHeight="28" Margin="0,0,0,8"/>
+      <Label Grid.Row="3" Content="Target port (1–65535)" Target="{Binding ElementName=TcpPortInput}"/>
+      <TextBox x:Name="TcpPortInput" Grid.Row="3" Grid.Column="1" Text="{Binding TcpPortText, UpdateSourceTrigger=PropertyChanged}" MaxLength="5" MinHeight="28" Margin="0,0,0,8"/>
+      <Label Grid.Row="4" Content="Timeout (100–10000 ms)" Target="{Binding ElementName=TcpTimeoutInput}"/>
+      <TextBox x:Name="TcpTimeoutInput" Grid.Row="4" Grid.Column="1" Text="{Binding TcpTimeoutText, UpdateSourceTrigger=PropertyChanged}" MaxLength="5" MinHeight="28" Margin="0,0,0,8"/>
+     </Grid>
+     <TextBlock Text="Select the source address explicitly, even if only one is listed. Refresh adapter inventory from Dashboard. Demonstration mode disables Start." TextWrapping="Wrap" Margin="0,5,0,8"/>
+     <StackPanel Orientation="Horizontal">
+      <Button x:Name="TcpStartButton" Content="Start TCP connect" Click="TcpStart_Click" IsEnabled="{Binding CanStartTcp}" MinWidth="145"/>
+      <Button x:Name="TcpCancelButton" Content="Cancel" Click="TcpCancel_Click" IsEnabled="{Binding CanCancelTcp}" MinWidth="100"/>
+     </StackPanel>
+     <TextBlock x:Name="TcpResultText" Text="{Binding TcpResultStatus}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,12,0,5"/>
+     <StackPanel Orientation="Horizontal"><TextBlock Text="Socket-connect duration: " FontWeight="SemiBold"/><TextBlock x:Name="TcpLatencyTextBlock" Text="{Binding TcpLatencyText}"/></StackPanel>
+     <TextBlock x:Name="TcpEvidenceText" Text="{Binding TcpEndpointEvidence}" TextWrapping="Wrap" Margin="0,8,0,8"/>
+     <TextBlock Text="Connect duration is not packet RTT or application response time. Timeout excludes inventory/bind/cleanup; cancellation waits for actual cleanup. Source binding does not prove physical egress." TextWrapping="Wrap" FontSize="11"/>
+    </StackPanel>
+   </Border>
    <Border x:Name="DetailPanel" Style="{StaticResource Card}" Visibility="Collapsed"><StackPanel x:Name="DetailContent"/></Border>
   </StackPanel></ScrollViewer>
  </DockPanel>

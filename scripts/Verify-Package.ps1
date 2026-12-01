@@ -1,14 +1,26 @@
 [CmdletBinding()]
 param(
     [ValidatePattern('^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$')][string]$OutputName = 'win-x64',
-    [string]$ExecutionDirectory
+    [string]$ExecutionDirectory,
+    [ValidatePattern('^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$')][string]$ValidationName,
+    [string]$StorageDirectory
 )
 $ErrorActionPreference = 'Stop'
 if ($PSVersionTable.PSVersion.Major -lt 7) { throw 'Package verification requires PowerShell 7 or later for exact process arguments.' }
 $projectRoot = Split-Path -Parent $PSScriptRoot
-$validationRoot = Join-Path $projectRoot ".artifacts/validation/$OutputName"
+$receiptName = if ($PSBoundParameters.ContainsKey('ValidationName')) { $ValidationName } else { $OutputName }
+$validationRoot = Join-Path $projectRoot ".artifacts/validation/$receiptName"
 $archivePath = Join-Path $projectRoot ".artifacts/ProtocolLatencyAnalyzer-0.1.0-$OutputName.zip"
 if (Test-Path -LiteralPath $validationRoot) { throw 'Validation output exists. Preserve it or use a fresh output name.' }
+$storageRoot = Join-Path $validationRoot 'synthetic-storage'
+$storageLocation = 'Validation artifacts'
+if ($PSBoundParameters.ContainsKey('StorageDirectory')) {
+    if ([string]::IsNullOrWhiteSpace($StorageDirectory) -or -not [IO.Path]::IsPathFullyQualified($StorageDirectory)) { throw 'StorageDirectory must be an explicitly chosen absolute path.' }
+    $storageRoot = [IO.Path]::GetFullPath($StorageDirectory)
+    if (-not $storageRoot.Split([IO.Path]::DirectorySeparatorChar, [StringSplitOptions]::RemoveEmptyEntries).Contains('.artifacts')) { throw 'StorageDirectory must contain a .artifacts directory segment.' }
+    if (Test-Path -LiteralPath $storageRoot) { throw 'StorageDirectory already exists; choose a new fixture root to preserve prior evidence.' }
+    $storageLocation = 'Explicit synthetic fixture root'
+}
 $executionLocation = 'Project artifacts'
 $extractionRoot = Join-Path $validationRoot 'extracted'
 if ($PSBoundParameters.ContainsKey('ExecutionDirectory')) {
@@ -30,7 +42,9 @@ function Write-ValidationResults {
         TimestampUtc=[DateTimeOffset]::UtcNow.ToString('O')
         Scope='Synthetic model/layout/storage/render checks and a real-window startup/dispatcher check on the current host. Startup initiates read-only local interface inventory; no probes, traffic acquisition, capture or user-data writes. No interactive workflow or other-OS acceptance.'
         ArchiveSha256=$expectedHash
+        ValidationName=$receiptName
         ExecutionLocation=$executionLocation
+        StorageLocation=$storageLocation
         IncludedFrameworks=$runtime.runtimeOptions.includedFrameworks
         Checks=$checks.ToArray()
         Preview=$previewPath
@@ -109,7 +123,7 @@ function Invoke-OfflineCheck([string]$Name, [string[]]$Arguments) {
     if ($null -ne $failure) { throw "$Name failed ($failure). Partial results and private logs were preserved." }
 }
 Invoke-OfflineCheck -Name 'View model and WPF layout' -Arguments @('--smoke-check')
-Invoke-OfflineCheck -Name 'Packaged SQLite and configuration' -Arguments @('--verify-storage', (Join-Path $validationRoot 'synthetic-storage'))
+Invoke-OfflineCheck -Name 'Packaged SQLite and configuration' -Arguments @('--verify-storage', $storageRoot)
 Invoke-OfflineCheck -Name 'Synthetic dashboard render' -Arguments @('--render-preview', $previewPath)
 Invoke-OfflineCheck -Name 'Real window startup and dispatcher responsiveness' -Arguments @('--verify-startup')
 Get-Content -LiteralPath (Join-Path $validationRoot 'results.json')

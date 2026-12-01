@@ -13,7 +13,7 @@ namespace ProtocolLatencyAnalyzer.Desktop;
 public partial class MainWindow : Window
 {
     public static RoutedUICommand ExportCommand { get; } = new("Export session metadata", nameof(ExportCommand), typeof(MainWindow), new InputGestureCollection { new KeyGesture(Key.E, ModifierKeys.Control) });
-    public DashboardViewModel Model { get; } = new();
+    public DashboardViewModel Model { get; }
     private SessionDocument session = new();
     private string? dataDirectory;
     private bool dirty;
@@ -24,10 +24,17 @@ public partial class MainWindow : Window
     private bool windowClosed;
     private readonly bool previewMode;
     public MainWindow() : this(false) { }
-    public MainWindow(bool renderPreview)
+    public MainWindow(bool renderPreview) : this(renderPreview, null, null, false) { }
+    internal MainWindow(bool renderPreview, Func<TcpConnectRequest, CancellationToken, Task<TcpConnectResult>>? tcpExecutor,
+        Func<bool>? tcpExecutorBusy, bool suppressInventory = true)
     {
         previewMode = renderPreview;
+        Model = new DashboardViewModel();
+        var probe = new TcpConnectProbe();
+        if (!renderPreview || tcpExecutor is not null) Model.ConfigureTcpExecutor(tcpExecutor ?? probe.RunAsync, tcpExecutorBusy ?? (() => probe.IsBusy));
+        Model.SetTcpSession(session.Id);
         InitializeComponent(); DataContext = Model;
+        Model.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(Model.IsTcpRunning)) CommandManager.InvalidateRequerySuggested(); };
         Model.InterfaceChanged += () => { if (!restoring && !previewMode) { session.SelectedInterfaceId = Model.SelectedInterface?.Id; MarkDirty(); } };
         Model.PreviewChanged += UpdateMetrics;
         if (renderPreview)
@@ -36,13 +43,14 @@ public partial class MainWindow : Window
             Model.InterfaceGuidance = "Synthetic example: Connected / Suggested labels identify a likely choice.";
             Model.SelectedInterface = Model.Interfaces[0]; Model.IsDemo = true;
         }
-        else Loaded += (_, _) => RefreshInterfaces();
-        Closed += (_, _) => { windowClosed = true; inventoryGeneration++; };
+        else if (!suppressInventory) Loaded += (_, _) => RefreshInterfaces();
+        Closed += (_, _) => { windowClosed = true; inventoryGeneration++; Model.CloseTcp(); };
         UpdateMetrics(); UpdateTitle();
     }
     private async void RefreshInterfaces()
     {
-        if (previewMode || windowClosed) return;
+        if (previewMode || windowClosed || Model.IsTcpRunning) return;
+        Model.TcpInventoryPending = true;
         var generation = ++inventoryGeneration;
         // Restore only this session's chosen ID from the current list while the
         // operating-system inventory runs. Never inherit another session's choice.
@@ -72,12 +80,13 @@ public partial class MainWindow : Window
             var interfaces = await pending;
             if (windowClosed || generation != inventoryGeneration) return;
             inventoryTask = null;
+            Model.TcpInventoryPending = false;
             // Read the desired ID now: the owner may have changed it while
             // inventory was pending. Applying metadata must not dirty the session.
             var id = session.SelectedInterfaceId;
             restoring = true; Model.Interfaces.Clear();
             foreach (var n in interfaces)
-                Model.Interfaces.Add(new(n.Id, n.SelectionSummary, $"{n.Description}\n{n.ConnectionSummary} • {n.AdapterKindSummary} • {(n.SpeedBitsPerSecond > 0 ? $"{n.SpeedBitsPerSecond / 1_000_000:N0} Mbps" : "Link speed unavailable")}\nAddresses: {string.Join(", ", n.Addresses)}\n{n.RecommendationReason}{(string.IsNullOrEmpty(n.InventoryWarning) ? "" : $"\n{n.InventoryWarning}")}", n.IsRecommended ? n.RecommendationReason : ""));
+                Model.Interfaces.Add(new(n.Id, n.SelectionSummary, $"{n.Description}\n{n.ConnectionSummary} • {n.AdapterKindSummary} • {(n.SpeedBitsPerSecond > 0 ? $"{n.SpeedBitsPerSecond / 1_000_000:N0} Mbps" : "Link speed unavailable")}\nAddresses: {string.Join(", ", n.Addresses)}\n{n.RecommendationReason}{(string.IsNullOrEmpty(n.InventoryWarning) ? "" : $"\n{n.InventoryWarning}")}", n.IsRecommended ? n.RecommendationReason : "") { Addresses = n.Addresses, OperationalStatus = n.OperationalStatus });
             var recommended = Model.Interfaces.Where(x => !string.IsNullOrEmpty(x.RecommendationReason)).ToList();
             Model.InterfaceGuidance = Model.Interfaces.Count == 0 ? "No Ethernet adapters found. Connect or enable an Ethernet adapter, then refresh."
                 : recommended.Count == 0 ? "No clear recommendation from local adapter metadata. Choose the adapter connected to the network you want to inspect."
@@ -90,6 +99,7 @@ public partial class MainWindow : Window
         {
             if (windowClosed || generation != inventoryGeneration) return;
             inventoryTask = null;
+            Model.TcpInventoryPending = false;
             Model.InterfaceGuidance = "Adapter inventory unavailable. Current list retained; refresh to try again.";
             Model.Status = "Ethernet inventory unavailable • no acquisition";
         }
@@ -99,7 +109,7 @@ public partial class MainWindow : Window
     {
         if (Metrics is null) return;
         Metrics.Children.Clear();
-        var values = new[] { ("Active tests", "0", "None running"), ("Protocols", Model.IsDemo ? "4" : "—", Model.IsDemo ? "Synthetic preview" : "No observations"), ("Transaction timing", Model.IsDemo ? "12 ms" : "—", Model.IsDemo ? "Demonstration" : "No samples"), ("Capture drops", "—", "Unavailable"), ("Connections", "—", "Not observed"), ("Alerts", "0", "No acquired evidence") };
+        var values = new[] { ("Active tests", Model.IsTcpRunning ? "1" : "0", Model.IsTcpRunning ? "TCP connect running" : "Explicit start only"), ("Protocols", Model.IsDemo ? "4" : "—", Model.IsDemo ? "Synthetic preview" : "No observations"), ("Transaction timing", Model.IsDemo ? "12 ms" : "—", Model.IsDemo ? "Demonstration" : "No samples"), ("Capture drops", "—", "Unavailable"), ("Connections", "—", "Not observed"), ("Alerts", "0", "No acquired evidence") };
         foreach (var (label, value, note) in values)
         {
             var stack = new StackPanel(); stack.Children.Add(new TextBlock { Text = label, MinHeight = 20 });
@@ -126,8 +136,8 @@ public partial class MainWindow : Window
         e.Handled = true;
         if (!e.IsRepeat && command.CanExecute(null, this)) command.Execute(null, this);
     }
-    private void FileCommand_CanExecute(object sender, CanExecuteRoutedEventArgs e) { e.CanExecute = !busy; e.Handled = true; }
-    private void SaveCommand_CanExecute(object sender, CanExecuteRoutedEventArgs e) { e.CanExecute = !busy && !string.IsNullOrWhiteSpace(session.Name); e.Handled = true; }
+    private void FileCommand_CanExecute(object sender, CanExecuteRoutedEventArgs e) { e.CanExecute = CanUseFileCommands; e.Handled = true; }
+    private void SaveCommand_CanExecute(object sender, CanExecuteRoutedEventArgs e) { e.CanExecute = CanUseFileCommands && !string.IsNullOrWhiteSpace(session.Name); e.Handled = true; }
     private void NewCommand_Executed(object sender, ExecutedRoutedEventArgs e) { e.Handled = true; New_Click(sender, e); }
     private void OpenCommand_Executed(object sender, ExecutedRoutedEventArgs e) { e.Handled = true; Open_Click(sender, e); }
     private void SaveCommand_Executed(object sender, ExecutedRoutedEventArgs e) { e.Handled = true; Save_Click(sender, e); }
@@ -141,17 +151,19 @@ public partial class MainWindow : Window
     }
     private void ShowPage(string page)
     {
-        Model.PageTitle = page; Model.PageSubtitle = page == "Dashboard" ? "Network and protocol diagnostics" : "Phase 1 foundation • capabilities and session context";
+        Model.PageTitle = page; Model.PageSubtitle = page == "Dashboard" ? "Network and protocol diagnostics" : page == "Active Tests" ? "Explicit one-attempt TCP IPv4 connect" : "Foundation • capabilities and session context";
         DashboardPanel.Visibility = page == "Dashboard" ? Visibility.Visible : Visibility.Collapsed;
-        DetailPanel.Visibility = page == "Dashboard" ? Visibility.Collapsed : Visibility.Visible;
+        TcpPanel.Visibility = page == "Active Tests" ? Visibility.Visible : Visibility.Collapsed;
+        DetailPanel.Visibility = page is "Dashboard" or "Active Tests" ? Visibility.Collapsed : Visibility.Visible;
         DetailContent.Children.Clear();
         void Text(string t) => DetailContent.Children.Add(new TextBlock { Text = t, Margin = new(0,0,0,14), MaxWidth = 850, HorizontalAlignment = HorizontalAlignment.Left });
-        void Action(string t, RoutedEventHandler handler) { var b = new Button { Content = t, HorizontalAlignment = HorizontalAlignment.Left }; b.Click += handler; DetailContent.Children.Add(b); }
+        void Action(string t, RoutedEventHandler handler) { var b = new Button { Content = t, HorizontalAlignment = HorizontalAlignment.Left }; b.SetBinding(IsEnabledProperty, new System.Windows.Data.Binding(nameof(Model.TcpInputsEnabled))); b.Click += handler; DetailContent.Children.Add(b); }
         switch (page)
         {
             case "Sessions":
                 Text("Session name");
                 var name = new TextBox { Text = session.Name, MaxLength = 200, Margin = new(0,0,0,15), MaxWidth = 650, HorizontalAlignment = HorizontalAlignment.Left, MinWidth = 350 };
+                name.SetBinding(IsEnabledProperty, new System.Windows.Data.Binding(nameof(Model.TcpInputsEnabled)));
                 name.TextChanged += (_, _) => { session.Name = name.Text; MarkDirty(); }; DetailContent.Children.Add(name);
                 Text($"Session ID: {session.Id}\nCreated: {session.CreatedUtc:u}\nData directory: {dataDirectory ?? "Choose explicitly when saving"}\nSaved session events: {session.Events.Count}\nDemonstration samples are never saved as acquired measurements.");
                 Action("Save session…", Save_Click); Action("Open session…", Open_Click); break;
@@ -159,8 +171,8 @@ public partial class MainWindow : Window
                 Text("Storage is explicit. No automatic AppData location, telemetry, capture, driver installation, or test execution. This provisional light palette does not assert official brand colors.");
                 Text($"Data directory: {dataDirectory ?? "Not selected"}\nVisible operation-log limit: {Model.MaxVisibleEvents}\nDiagnostics remain in memory and contain fixed operation outcomes only; no addresses, paths, credentials or exception text."); Action("Choose data directory…", ChooseDirectory_Click); Action("Save configuration…", SaveConfiguration_Click); Action("Load configuration…", LoadConfiguration_Click); break;
             case "Reports": Text("Foundation export contains session metadata and recorded session events only. It is not a measurement report and excludes synthetic preview readings. No payloads or credentials are collected in Phase 1."); Action("Export session metadata…", Export_Click); break;
-            case "About": Text("Protocol Latency Analyzer\nBy Limited Underground\nApache-2.0\n\nWindows-first WPF application with an independent reusable core. Future Linux support requires its own UI, capture implementation, and validation.\n\nThis foundation cannot send protocol tests, capture packets, or discover remote services. Target OS qualification and official branding remain pending."); break;
-            case "Active Tests": Text("Not implemented in Phase 1. No tests can be started. A later milestone will define bounded protocol tests and validate timing, cancellation, and actual source endpoints."); break;
+            case "About": Text("Protocol Latency Analyzer\nBy Limited Underground\nApache-2.0\n\nWindows-first WPF application with an independent reusable core. Future Linux support requires its own UI, capture implementation, and validation.\n\nThe Active Tests page supports an explicit one-attempt TCP IPv4 connect. No other protocol tests, capture or remote discovery is implemented. Target OS qualification and official branding remain pending."); break;
+            case "Active Tests": break;
             case "Custom Messages": Text("Not implemented. Message editing, exact-byte previews, framing, dry-run validation, transmission, and response matching require the separate custom-message milestone."); break;
             case "Passive Capture": Text("Not implemented. No capture session, privileged helper, or driver operation is available. Native Windows backend feasibility and per-OS qualification are pending."); break;
             case "Protocol Explorer": Text("No traffic has been inspected and no protocols have been discovered. Future protocol results must identify capture visibility, timing source, completeness, and matching rules."); break;
@@ -168,27 +180,75 @@ public partial class MainWindow : Window
     }
     private void Go_Click(object sender, RoutedEventArgs e) { var page = (sender as Button)?.Tag?.ToString(); foreach (ListBoxItem i in Navigation.Items) if (i.Content?.ToString() == page) Navigation.SelectedItem = i; }
     private void Settings_Click(object sender, RoutedEventArgs e) { Navigation.SelectedIndex = 7; ShowPage("Settings"); }
-    private void Refresh_Click(object sender, RoutedEventArgs e) => RefreshInterfaces();
+    private void Refresh_Click(object sender, RoutedEventArgs e) { if (!busy) RefreshInterfaces(); }
+    private async void TcpStart_Click(object sender, RoutedEventArgs e)
+    {
+        if (busy || windowClosed || !Model.CanStartTcp) return;
+        Model.Status = "TCP connect running • explicit one-attempt request";
+        await Model.StartTcpAsync();
+        if (!windowClosed) Model.Status = "TCP operation finished • result remains in memory; no measurements saved";
+    }
+    private void TcpCancel_Click(object sender, RoutedEventArgs e)
+    {
+        Model.CancelTcp();
+        if (Model.IsTcpRunning) Model.Status = "TCP cancellation requested • waiting for actual cleanup";
+    }
+    internal bool CanUseFileCommands => !busy && !Model.IsTcpRunning && !windowClosed;
+    internal Guid SessionId => session.Id;
+    internal bool SessionDirty => dirty;
+    internal string SessionSnapshot => System.Text.Json.JsonSerializer.Serialize(session);
+    internal string ConfigurationSnapshot => System.Text.Json.JsonSerializer.Serialize(CurrentConfiguration());
+    private AnalyzerConfiguration CurrentConfiguration() => new() { SelectedInterfaceId = session.SelectedInterfaceId, MaxVisibleEvents = Model.MaxVisibleEvents };
+    internal string MetadataExportSnapshot => System.Text.Json.JsonSerializer.Serialize(new { Product = "Protocol Latency Analyzer", Attribution = "By Limited Underground", Kind = "Foundation session metadata; no measurements", session.Id, session.Name, session.CreatedUtc, session.SelectedInterfaceId, session.Events }, new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
+    internal void SetSessionForValidation(SessionDocument document)
+    {
+        session = document; dirty = false; Model.SetTcpSession(session.Id);
+        restoring = true;
+        try { Model.SelectedInterface = Model.Interfaces.FirstOrDefault(x => x.Id == session.SelectedInterfaceId); }
+        finally { restoring = false; }
+        UpdateTitle();
+    }
+    internal void ApplyInventoryForValidation(IReadOnlyList<EthernetInterfaceInfo> interfaces)
+    {
+        if (Model.IsTcpRunning) return;
+        Model.InvalidateTcpContext();
+        var id = session.SelectedInterfaceId;
+        restoring = true;
+        try
+        {
+            Model.Interfaces.Clear();
+            foreach (var adapter in interfaces)
+                Model.Interfaces.Add(new(adapter.Id, adapter.SelectionSummary, adapter.Description, adapter.RecommendationReason)
+                { Addresses = adapter.Addresses, OperationalStatus = adapter.OperationalStatus });
+            Model.SelectedInterface = Model.Interfaces.FirstOrDefault(x => x.Id == id);
+        }
+        finally { restoring = false; }
+    }
+    internal void NavigateForValidation(string page)
+    {
+        foreach (ListBoxItem item in Navigation.Items)
+            if (item.Content?.ToString() == page) { Navigation.SelectedItem = item; ShowPage(page); return; }
+    }
     private bool ConfirmDiscard()
     {
-        if (busy) return false;
+        if (!CanUseFileCommands) return false;
         if (!dirty) return true;
         return MessageBox.Show(this, "This session has unsaved changes. Discard those changes? Use Cancel to return and save first.", "Unsaved session", MessageBoxButton.OKCancel, MessageBoxImage.Warning) == MessageBoxResult.OK;
     }
     private void New_Click(object sender, RoutedEventArgs e)
     {
         if (!ConfirmDiscard()) return;
-        session = new(); dirty = false; Model.IsDemo = false; RefreshInterfaces(); UpdateTitle(); ShowPage(Model.PageTitle);
+        session = new(); Model.SetTcpSession(session.Id); dirty = false; Model.IsDemo = false; RefreshInterfaces(); UpdateTitle(); ShowPage(Model.PageTitle);
     }
     private void ChooseDirectory_Click(object sender, RoutedEventArgs e)
     {
-        if (busy) return;
+        if (!CanUseFileCommands) return;
         var dialog = new OpenFolderDialog { Title = "Choose a writable portable data directory" };
         if (dialog.ShowDialog(this) == true) { dataDirectory = dialog.FolderName; Model.Status = "Data directory selected explicitly"; ShowPage("Settings"); }
     }
     private async void Save_Click(object sender, RoutedEventArgs e)
     {
-        if (busy) return;
+        if (!CanUseFileCommands) return;
         if (string.IsNullOrWhiteSpace(session.Name)) { MessageBox.Show(this, "Enter a session name before saving."); return; }
         if (dataDirectory is null)
         {
@@ -201,7 +261,7 @@ public partial class MainWindow : Window
             var repository = new SessionRepository(dataDirectory);
             var snapshot = new SessionDocument { Id = session.Id, Name = session.Name, CreatedUtc = session.CreatedUtc, SelectedInterfaceId = session.SelectedInterfaceId, Origin = session.Origin, SchemaVersion = session.SchemaVersion, Events = [.. session.Events] };
             await Task.Run(() => repository.SaveAsync(snapshot));
-            dirty = false; UpdateTitle(); Model.Status = "Session saved • no measurement data acquired";
+            dirty = false; UpdateTitle(); Model.Status = "Session saved • TCP measurements not included";
             Model.RecordDiagnostic("Session save completed.");
             if (Model.PageTitle == "Sessions") ShowPage("Sessions");
         }
@@ -218,7 +278,7 @@ public partial class MainWindow : Window
             SetBusy(true);
             var repository = new SessionRepository(Path.GetDirectoryName(dialog.FileName)!);
             var opened = await Task.Run(() => repository.OpenFileAsync(dialog.FileName));
-            session = opened; dataDirectory = Path.GetDirectoryName(dialog.FileName); dirty = false;
+            session = opened; Model.SetTcpSession(session.Id); dataDirectory = Path.GetDirectoryName(dialog.FileName); dirty = false;
             Model.IsDemo = false; RefreshInterfaces(); UpdateTitle(); Model.Status = "Session opened • no acquisition resumed"; ShowPage(Model.PageTitle);
             Model.RecordDiagnostic("Session open completed.");
         }
@@ -227,34 +287,41 @@ public partial class MainWindow : Window
     }
     private void Export_Click(object sender, RoutedEventArgs e)
     {
-        if (busy) return;
+        if (!CanUseFileCommands) return;
         var dialog = new SaveFileDialog { Title = "Export session metadata (no measurements)", Filter = "JSON metadata (*.json)|*.json", FileName = "session-metadata.json", OverwritePrompt = true };
         if (dialog.ShowDialog(this) != true) return;
         try
         {
-            var text = System.Text.Json.JsonSerializer.Serialize(new { Product = "Protocol Latency Analyzer", Attribution = "By Limited Underground", Kind = "Foundation session metadata; no measurements", session.Id, session.Name, session.CreatedUtc, session.SelectedInterfaceId, session.Events }, new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
+            var text = MetadataExportSnapshot;
             File.WriteAllText(dialog.FileName, text); Model.Status = "Session metadata exported • no synthetic samples included"; Model.RecordDiagnostic("Session metadata export completed.");
         }
         catch { Model.RecordDiagnostic("Session metadata export failed."); MessageBox.Show(this, "Export failed. Check destination permissions and available space.", "Export failed", MessageBoxButton.OK, MessageBoxImage.Error); }
     }
-    private void Window_Closing(object? sender, CancelEventArgs e) => e.Cancel = !ConfirmDiscard();
+    private void Window_Closing(object? sender, CancelEventArgs e)
+    {
+        if (Model.IsTcpRunning)
+        {
+            Model.InvalidateTcpContext(); Model.Status = "Cancel requested • close again after TCP cleanup completes"; e.Cancel = true; return;
+        }
+        e.Cancel = !ConfirmDiscard();
+    }
     private async void SaveConfiguration_Click(object sender, RoutedEventArgs e)
     {
-        if (busy) return;
+        if (!CanUseFileCommands) return;
         var picker = new SaveFileDialog { Filter = "Analyzer configuration (*.json)|*.json", FileName = "analyzer-config.json", OverwritePrompt = true };
         if (picker.ShowDialog(this) != true) return;
-        try { SetBusy(true); await new ConfigurationStore(picker.FileName).SaveAsync(new AnalyzerConfiguration { SelectedInterfaceId = session.SelectedInterfaceId, MaxVisibleEvents = Model.MaxVisibleEvents }); Model.Status = "Configuration saved to the selected file"; Model.RecordDiagnostic("Configuration save completed."); }
+        try { SetBusy(true); await new ConfigurationStore(picker.FileName).SaveAsync(CurrentConfiguration()); Model.Status = "Configuration saved to the selected file"; Model.RecordDiagnostic("Configuration save completed."); }
         catch { Model.RecordDiagnostic("Configuration save failed."); MessageBox.Show(this, "Configuration could not be saved. Check the destination permissions and space.", "Configuration failed"); }
         finally { SetBusy(false); }
     }
     private async void LoadConfiguration_Click(object sender, RoutedEventArgs e)
     {
-        if (busy) return;
+        if (!CanUseFileCommands) return;
         var picker = new OpenFileDialog { Filter = "Analyzer configuration (*.json)|*.json", CheckFileExists = true };
         if (picker.ShowDialog(this) != true) return;
         try { SetBusy(true); var config = await new ConfigurationStore(picker.FileName).LoadAsync(); Model.MaxVisibleEvents = config.MaxVisibleEvents; session.SelectedInterfaceId = config.SelectedInterfaceId; MarkDirty(); RefreshInterfaces(); Model.Status = "Configuration loaded • no acquisition started"; Model.RecordDiagnostic("Configuration load completed."); ShowPage("Settings"); }
         catch { Model.RecordDiagnostic("Configuration load failed."); MessageBox.Show(this, "Configuration could not be loaded. Check file access and format version.", "Configuration failed"); }
         finally { SetBusy(false); }
     }
-    private void SetBusy(bool value) { busy = value; ((UIElement)Content).IsEnabled = !value; CommandManager.InvalidateRequerySuggested(); }
+    private void SetBusy(bool value) { busy = value; Model.TcpStorageBusy = value; ((UIElement)Content).IsEnabled = !value; CommandManager.InvalidateRequerySuggested(); }
 }

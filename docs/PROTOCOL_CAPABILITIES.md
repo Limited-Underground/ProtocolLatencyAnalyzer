@@ -44,13 +44,15 @@ TCP needs bounded stream reassembly; packet boundaries are not application bound
 
 References: [TCP](https://www.rfc-editor.org/info/rfc9293/), [RTP/RTCP](https://www.rfc-editor.org/info/rfc3550/), [TLS 1.3](https://www.rfc-editor.org/info/rfc8446/), [SIP](https://www.rfc-editor.org/info/rfc3261/), [MQTT 5](https://docs.oasis-open.org/mqtt/mqtt/v5.0/os/mqtt-v5.0-os.html), [WebSocket](https://www.rfc-editor.org/info/rfc6455/).
 
-## Issue #5 proposal — October 28, 2026 — awaiting owner approval
+<a id="issue-5-proposal--october-28-2026--awaiting-owner-approval"></a>
 
-Authority: [issue #5, P2: Approve and implement initial active protocol subset](https://github.com/Limited-Underground/ProtocolLatencyAnalyzer/issues/5), read back as open with Owner review required. The owner authorized requirements/preparation only in this task. This section is a proposal, not an approved change to D-011 or permission to send traffic. No production implementation or network tests have occurred. Phase 1 acceptance remains open under its existing record.
+## Issue #5 scope — October 28, 2026 — approved headless implementation
+
+Authority: [issue #5, P2: Approve and implement initial active protocol subset](https://github.com/Limited-Underground/ProtocolLatencyAnalyzer/issues/5), read back as open with Owner review required. The owner explicitly authorized the previously prepared TCP-only IPv4 eight-file implementation, deterministic tests and opt-in local loopback fixture. That current instruction supersedes the preparation-only approval gate in the historical handoff. Production/external-network tests, UI/persistence integration and issue closure remain outside this slice. Phase 1 acceptance remains open under its existing record.
 
 ### Subset and first implementation slice
 
-Recommend **TCP connect only, IPv4, one explicitly requested endpoint** for the first useful active release. ICMP, DNS, HTTP/HTTPS, IPv6, profiles, repeated scheduling, reports and passive capture remain deferred under their existing task/phase boundaries. Deferral does not remove them from issue #5 or close the issue. No protocol currently has an implemented or validated active path: dashboard rows say Not implemented, and sample readings are synthetic.
+Approved: **TCP connect only, IPv4, one explicitly requested endpoint** for the first useful active release. ICMP, DNS, HTTP/HTTPS, IPv6, profiles, repeated scheduling, reports and passive capture remain deferred under their existing task/phase boundaries. Deferral does not remove them from issue #5 or close the issue. Before this slice no protocol had an implemented or validated active path. Desktop rows remain Not implemented and displayed preview readings remain synthetic; the headless engine does not change that UI.
 
 The first independently executable slice is the headless TCP request/result contract, source validation, socket adapter and focused tests. It returns one bounded in-memory result. It does not make the desktop capable of testing a target or constitute a usable active release by itself. Desktop controls and durable measurement/export behavior need a subsequent explicit implementation scope.
 
@@ -60,7 +62,7 @@ Existing `SessionDocument`, `SessionEvent`, `AnalyzerConfiguration`, JSON storag
 
 ### Exact defaults and input bounds
 
-| Setting | Proposed contract |
+| Setting | Approved contract |
 |---|---|
 | Start | Explicit caller invocation only; selecting an adapter, startup, loading a session or constructing the service sends nothing. |
 | Destination | Unset by default. Exactly one canonical four-component dotted-decimal IPv4 literal; no hostname, URL, CIDR, range or endpoint list. Reject shortened, hex/octal, leading-zero forms, unspecified/0-net, multicast and reserved/class-E addresses, including limited broadcast. Loopback is allowed for an expressly selected fixture endpoint. |
@@ -102,9 +104,9 @@ Freeze exactly one terminal result. At terminal selection: caller cancellation w
 
 The attempt owns its socket and must support abort/disposal plus observing eventual completion. Cancel/deadline requests close that socket. Retain the one-operation guard until inventory/socket completion and disposal actually settle; observe late faults, release once and permit a fresh socket only afterward. No raw exception text, targets or local addresses enter generic diagnostics; endpoint data stays in the deliberate in-memory result and private fixture evidence.
 
-### Future implementation file allowlist
+### Approved implementation file allowlist
 
-Paths are repository-relative, rooted at the approved ProtocolLatencyAnalyzer checkout; they apply only after explicit owner approval and in a new isolated task worktree. Existing packaging changes remain in their own retained worktree.
+Paths are repository-relative, rooted at the approved ProtocolLatencyAnalyzer checkout; they apply to the owner-approved isolated implementation worktree. Existing packaging changes remain in their own retained worktree.
 
 | File | Permitted change |
 |---|---|
@@ -119,9 +121,9 @@ Paths are repository-relative, rooted at the approved ProtocolLatencyAnalyzer ch
 
 No other file is included. In particular: no Desktop, existing Core model, storage/schema, inventory provider, package/dependency, build/publish script or unrelated project edits. If implementation proves another file necessary, explain it and obtain a scope extension rather than quietly widening this list.
 
-### Measurable acceptance and authorized-fixture proposal
+### Measurable acceptance and authorized fixtures
 
-The following tests are proposed for the implementation approval, not executed by this preparation task.
+The owner approved the following deterministic and opt-in loopback boundary. Actual validation results are recorded in the implementation checkpoint below.
 
 1. **No implicit traffic:** construction, invalid request, pre-cancellation and Busy create zero sockets; accepted invocation creates exactly one. No resolver, payload sender, default target/port, automatic retry or second concurrent connection exists.
 2. **Input boundaries:** blank/hostname/URL/range/CIDR/IPv6/multicast/unspecified/reserved and ambiguous IPv4 syntax rejected; port 0/65536 and timeout 99/10001 rejected; ports 1/65535 and timeout 100/10000 accepted. Wrong/missing/down source, address ambiguity without explicit choice and disappearing bind address never fall back.
@@ -133,12 +135,48 @@ The following tests are proposed for the implementation approval, not executed b
 8. **Disposable loopback integration, opt-in only:** bind a test-owned listener to `127.0.0.1:0`, obtain that assigned port directly and pass only it to the socket transport. Use injected synthetic inventory advertising the fixture source, clearly marked as fixture provenance. Exercise successful connect, observed source/remote endpoints, closure and a subsequent fresh run. No port search, external DNS, firewall/adapter changes or non-loopback connection. Do not use a close-then-probe port race as deterministic refusal evidence. Listener and sockets are disposed in finally; a 15-second test watchdog detects hangs rather than asserting tight latency. Loopback proves socket mechanics, not real Ethernet routing, source inventory or all-OS compatibility.
 9. **Regression/build gate after implementation:** run existing `scripts/Test.ps1` for a locked Release build and the 41 existing checks plus new deterministic cases, then invoke the new opt-in loopback mode from the same built runner. Preserve existing explicit storage-root behavior with a task-owned `.artifacts` fixture. Do not rerun accepted package/USB/GUI/Server matrices until an affected change or later integration warrants it.
 
-Focused cases require independent review and saved commands/results/source hashes. Keep logs/fixtures under the isolated worktree's task-specific `.artifacts` area; preserve accepted artifacts and existing dirty work. No network fixture authority is implied until the owner approves this proposal, including the loopback boundary.
+Focused cases require independent review and saved commands/results/source hashes. Keep logs/fixtures under the isolated worktree's task-specific `.artifacts` area; preserve accepted artifacts and existing dirty work. Only the explicit opt-in loopback fixture is authorized here; no non-loopback network trial is implied.
 
 ### Approval and remaining release gates
 
-Independent requirements review found this slice READY for approval, with timeout scope and actual resource quiescence clarified above. **Production implementation is BLOCKED pending owner approval** of TCP-only initial scope, these defaults, file allowlist and deterministic/loopback test boundary. Approval does not grant desktop integration, schema changes, physical-network tests, publication, or closure of issue #5.
+The owner approved this TCP-only initial scope, defaults, eight-file allowlist and deterministic/loopback boundary and directed implementation without repeating approval. That approval does not grant desktop integration, schema changes, physical-network tests, publication, or closure of issue #5. Requirements review clarified timeout scope and actual resource quiescence before implementation.
 
-Remaining gates: implement/review the approved engine slice; separately scope explicit desktop start/cancel/results and measurement persistence/export; decide the later issue #5 protocols/defaults before implementing them; complete open Phase 1 Server interactive/evidence/cleanup and Server 2022/2025 qualification under their existing pause/resource rules; verify changed packaged behavior per claimed OS; finish dependency/notices/support evidence and owner acceptance; obtain separate release/publication authorization. No whole-product completion percentage is supported by the current unweighted roadmap.
+Remaining gates: integrate the retained uncommitted engine slice through a separately authorized source-publication operation; separately scope explicit desktop start/cancel/results and measurement persistence/export; decide the later issue #5 protocols/defaults before implementing them; complete open Phase 1 Server interactive/evidence/cleanup and Server 2022/2025 qualification under their existing pause/resource rules; verify changed packaged behavior per claimed OS; finish dependency/notices/support evidence and owner acceptance; obtain separate release/publication authorization. No whole-product completion percentage is supported by the current unweighted roadmap.
 
 Technical references supporting feasibility: [.NET Socket.ConnectAsync with cancellation](https://learn.microsoft.com/en-us/dotnet/api/system.net.sockets.socket.connectasync?view=net-10.0), [local endpoint binding](https://learn.microsoft.com/en-us/dotnet/api/system.net.sockets.socket.bind?view=net-10.0), [observed LocalEndPoint](https://learn.microsoft.com/en-us/dotnet/api/system.net.sockets.socket.localendpoint?view=net-10.0), [SocketError categories](https://learn.microsoft.com/en-us/dotnet/api/system.net.sockets.socketerror?view=net-10.0), [TimeProvider](https://learn.microsoft.com/en-us/dotnet/api/system.timeprovider?view=net-10.0), [owned socket disposal](https://learn.microsoft.com/en-us/dotnet/api/system.net.sockets.socket.dispose?view=net-10.0). These APIs do not establish application or operating-system acceptance.
+
+### Implementation checkpoint — October 28, 2026
+
+The approved headless slice is implemented in the exact eight-file allowlist above, based on source commit `5abeb7f67cb46a53263acdce25f86661b91213f0`. Four new source/test files plus the existing test runner and three owning documents changed. No existing Core/storage/inventory/Desktop/build script, package lock, dependency or solution/project file changed.
+
+Actual results: canonical `scripts/Test.ps1` locked restore and Release solution build passed with 0 warnings / 0 errors; **41 foundation + 186 deterministic TCP checks passed**. A separate opt-in runner invocation with an explicit existing task-owned `--storage-root` and `--tcp-loopback` passed those suites and **8 loopback checks**, including two fresh operations, observed local/remote endpoints, no payload and client closure. These are 235 distinct checks; repeated suite executions are not additional coverage. The initial sandbox restore could not retrieve NuGet vulnerability metadata (NU1900); network-enabled locked restore and the final canonical script passed without disabling audit or changing dependencies. Initial diagnostic failures remain preserved.
+
+Independent end-to-end source review found and corrected one defect: after successful connect, endpoint-read failures could otherwise be mislabeled as connection errors. The real transport now represents unavailable endpoint evidence explicitly, and the probe returns `InternalError / EndpointEvidenceUnavailable`. Deterministic tests require the fixed evidence diagnostic and no fabricated socket error code. The final independent review has no open actionable findings.
+
+Timing starts at the connect/deadline boundary before invocation; synchronous connect setup cannot extend the original budget. Timeout/cancel selection is immutable before cleanup. `RunAsync` conservatively returns after actual inventory/socket/disposal completion; `CompletedUtc` records result selection, not a promise that cleanup completed at that instant. A noncancellable inventory query can therefore delay return. Cleanup exceptions yield a fixed nullable `CleanupDiagnostic = CleanupFailedExecutorUnavailable`, preserve the selected outcome and leave that executor Busy to avoid claiming safe reuse. Tests cover pending inventory/connect/disposal, late success/fault, exact deadline and simultaneous cancellation, and cleanup failures.
+
+The original Phase 1 acceptance and remaining OS gates are unchanged. No real Ethernet source/routing, packet timing, external target, package, GUI, Server, production or release acceptance is claimed. Desktop/persistence follow-up and other protocols remain separate work under issue #5. No commit, merge, push, deployment or GitHub status update occurred. Private task evidence retains commands, logs, review transition table, patches and SHA-256 manifests; the base checkout and packaging worktree's preexisting changes remain preserved.
+## TCP desktop integration — owner-approved eight-file slice — October 28, 2026
+
+The owner explicitly approved using the existing TCP implementation worktree after STORAGE REVIEW verified checkpoint `20261028T173331Z-3fc31cdd` and released the write hold. That checkpoint covers the headless implementation and its evidence before these desktop edits; it does not cover the later desktop delta.
+
+The exact desktop change allowlist is:
+
+- `src/ProtocolLatencyAnalyzer.Desktop/DashboardViewModel.cs`
+- `src/ProtocolLatencyAnalyzer.Desktop/MainWindow.xaml`
+- `src/ProtocolLatencyAnalyzer.Desktop/MainWindow.xaml.cs`
+- `src/ProtocolLatencyAnalyzer.Desktop/App.xaml.cs`
+- `src/ProtocolLatencyAnalyzer.Desktop/TcpDesktopTests.cs` (new)
+- `README.md`
+- `docs/PROTOCOL_CAPABILITIES.md`
+- `docs/PHASE1_ACCEPTANCE.md`
+
+The Active Tests panel reuses stable Ethernet IDs and structured address metadata. Source IPv4 must be chosen explicitly; target/port begin blank; timeout remains 3000 ms within 100..10000. One persistent executor serves the window. TCP ownership is separate from storage busy state so Cancel remains enabled. Inputs/Refresh/conflicting session/file/configuration actions are guarded; navigation remains usable. Demo mode never starts real execution.
+
+UI cancellation suppresses a late successful result, even if an executor selected success before cancellation but returned after cleanup. Context generation, session ID and closed-state checks reject stale completions. First close during a run requests cancellation and defers closure; after cleanup the user can close again through the existing unsaved-session flow. Inventory timeout never claims OS-query termination or silently enables overlapping starts. Success alone displays connect duration; failures display unavailable latency and fixed outcome classification, with observed endpoint/egress qualifications. Cleanup failure prevents executor replacement/reuse.
+
+Storage/schema/Core/Infrastructure/console-test-project files are unchanged by this desktop slice. Session/configuration/export serialization remains equivalent; tests compare the actual window session/configuration/export snapshots and dirty state before and after a measurement. Results/targets/source-address/timeout choices are not saved or converted into session events. No measurement persistence/export, additional protocol, driver operation, server change, publication or external scanning occurred.
+
+Validation passed: canonical locked Release build 0 warnings/errors; 41 existing foundation and 186 existing TCP deterministic checks; 86 new view-model/actual-WPF-control checks; affected `--smoke-check` model/demo/layout mode exit 0. UI cases cover inputs/bounds, explicit source/no fallback, Start/Cancel/overlap, cancellation/late success, source/session/closed generations, cleanup failure, navigation, file guards, bindings, two viewport sizes and unchanged persistence snapshots. The 1536x1024 render was inspected visually. All new UI tests are offline, with synthetic inventory/executor, and do not establish physical Ethernet or external-target behavior. The previously accepted eight loopback engine checks were not rerun because the executor source did not change.
+
+Independent lifecycle/code/test review found and corrected late-success-after-cancel/close handling and misleading status text; final review has no open material findings. The desktop remains a development-build candidate. Portable-package validation for the changed UI, target-OS interactive/evidence gates, real authorized Ethernet qualification and owner release acceptance remain separate. No completion percentage or issue closure is inferred.

@@ -2,17 +2,26 @@ using Microsoft.Data.Sqlite;
 using ProtocolLatencyAnalyzer.Core;
 using ProtocolLatencyAnalyzer.Infrastructure;
 
+bool runTcpLoopback = args.Contains("--tcp-loopback", StringComparer.Ordinal);
+if (args.Count(a => a == "--tcp-loopback") > 1)
+    throw new ArgumentException("--tcp-loopback may be specified only once.");
+var storageArgs = args.Where(a => a != "--tcp-loopback").ToArray();
 string storageRoot;
-if (args.Length > 0 && args[0] == "--storage-root")
+if (storageArgs.Length > 0 && storageArgs[0] == "--storage-root")
 {
-    if (args.Length != 2 || !Path.IsPathFullyQualified(args[1]))
+    if (storageArgs.Length != 2 || !Path.IsPathFullyQualified(storageArgs[1]))
         throw new ArgumentException("--storage-root requires one absolute existing .artifacts directory path.");
-    storageRoot = Path.GetFullPath(args[1]);
+    storageRoot = Path.GetFullPath(storageArgs[1]);
     if (!storageRoot.Split([Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar], StringSplitOptions.RemoveEmptyEntries)
             .Contains(".artifacts", StringComparer.OrdinalIgnoreCase) || !Directory.Exists(storageRoot))
         throw new ArgumentException("--storage-root must exist and contain a .artifacts directory segment.");
 }
-else storageRoot = Path.GetFullPath(args.Length > 0 ? args[0] : ".artifacts");
+else
+{
+    if (storageArgs.Length > 1 || storageArgs.Any(a => a.StartsWith("--", StringComparison.Ordinal)))
+        throw new ArgumentException("Use an optional storage path or --storage-root path, and optional --tcp-loopback.");
+    storageRoot = Path.GetFullPath(storageArgs.Length > 0 ? storageArgs[0] : ".artifacts");
+}
 var root = Path.Combine(storageRoot, "PLA-offline-tests-" + Guid.NewGuid().ToString("N"));
 if (Directory.Exists(root) || File.Exists(root)) throw new IOException("Unique test directory already exists.");
 Directory.CreateDirectory(root);
@@ -149,7 +158,12 @@ try
     File.Copy(repository.GetSessionPath(misnamed.Id), repository.GetSessionPath(replacement.Id));
     await Reject<InvalidDataException>(() => repository.SaveAsync(replacement), "misnamed database overwrite rejected");
     Check((await repository.OpenFileAsync(repository.GetSessionPath(replacement.Id))).Id == misnamed.Id, "mismatched database identity preserved");
-    Console.WriteLine($"{passed} offline checks passed. No network tests or capture performed.");
+    Console.WriteLine($"{passed} foundation offline checks passed.");
+    int tcpPassed = await TcpConnectTests.RunDeterministicAsync();
+    int loopbackPassed = runTcpLoopback ? await TcpConnectTests.RunLoopbackAsync() : 0;
+    Console.WriteLine($"TOTAL: {passed} foundation + {tcpPassed} deterministic TCP + {loopbackPassed} opt-in loopback checks passed.");
+    Console.WriteLine(runTcpLoopback ? "Only the disposable local loopback socket fixture ran; no capture or external network tests."
+        : "No socket/network tests or capture performed; --tcp-loopback was not requested.");
     return 0;
 }
 catch (Exception error) { Console.Error.WriteLine(error); return 1; }
