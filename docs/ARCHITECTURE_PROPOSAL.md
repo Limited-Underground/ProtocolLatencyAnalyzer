@@ -1,5 +1,17 @@
 # Architecture
 
+## Current reading route
+
+This proposal is retained design history. For implemented boundaries and interfaces
+use [current architecture](ARCHITECTURE.md); for source identity and permissions
+use [the current handoff](../CONTRIBUTING.md#current-handoff). The public foundation
+and preserved private TCP overlay are different profiles. Broad protocol/capture,
+storage and cross-platform proposals below are not delivered features or current
+implementation authority.
+
+## Retained historical record
+
+
 Windows-first .NET 10/WPF desktop foundation with a reusable non-WPF core. A future Linux application will need its own UI, platform integration, packaging, and validation.
 
 ```mermaid

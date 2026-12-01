@@ -1,5 +1,22 @@
 # GitHub setup and Phase 1 source publication
 
+## Current reading route
+
+The repository's stable [Project #2](https://github.com/orgs/Limited-Underground/projects/2)
+route owns live tasks/dependencies; source records own engineering facts.
+The [current handoff](../CONTRIBUTING.md#current-handoff) governs freeze and exact
+review/publication gates. PR #13 is existing dated review history; this document
+does not assert its live status. No remote query or GitHub mutation was performed
+for this maintenance task.
+
+Original issue totals, statuses, visibility, background-work permissions and VM
+grants below describe the October setup period. They are not a current live
+snapshot or standing permission to commit, push, change status, download media
+or operate/delete VMs. Later edits require the exact coordinator review/release.
+
+## Retained historical record
+
+
 Owner-authorized source publication and tracker reconciliation: October 15, 2026.
 
 - Public Apache-2.0 repository: https://github.com/Limited-Underground/ProtocolLatencyAnalyzer

@@ -1,5 +1,21 @@
 # Phase 1 Windows host checks
 
+## Current reading route
+
+The checks below are dated October 15 foundation evidence, including the original
+local/USB startup investigation and its retained failures and later passes.
+“Current host”, package counts, source revisions and Phase 2 statements refer to
+that record. They do not qualify the separately preserved TCP overlay or the
+present host state. No host/USB checks were repeated for documentation changes.
+
+Use [current compatibility](COMPATIBILITY_MATRIX.md),
+[acceptance](PHASE1_ACCEPTANCE.md) and [handoff](../CONTRIBUTING.md#current-handoff)
+for the profile boundaries and remaining gates. Product/USB/VM/network execution
+requires separate current authority; historical commands are not a new grant.
+
+## Retained historical record
+
+
 This record covers the current Windows 11 Pro build 26200 host. Phase 2 has not started. A successful local portable launch, USB data storage, direct USB executable launch, clean-machine qualification and owner acceptance are separate outcomes.
 
 ## Portable startup and verification

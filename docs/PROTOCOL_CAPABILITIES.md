@@ -1,5 +1,24 @@
 # Protocol capability assessment
 
+## Current reading route
+
+The public foundation has no active protocol engine. The preserved, unpublished
+preview implements **TCP connect over numeric IPv4 only**, with explicit Ethernet
+adapter/address, explicit destination/port, one attempt and no retries. Its timeout
+defaults to 3000 ms with 100–10000 ms bounds. Success reports monotonic connect
+duration; failures report unavailable latency and classified outcomes. It is not
+RTT, application response or physical-egress proof. See the authoritative
+[TCP measurement contract](ARCHITECTURE.md#tcp-measurement-contract--overlay-only),
+[lineage](validation/FOUNDATION_LINEAGE_20261102.json) and
+[current handoff](../CONTRIBUTING.md#current-handoff).
+
+The roster below predates the bounded TCP approval/implementation. Its “planned”
+and “not approved” wording describes that assessment, not the present TCP overlay.
+It does not authorize ICMP, DNS, HTTP/HTTPS, retries, scanning or UI expansion.
+
+## Retained historical record
+
+
 All protocol functions below are planned assessment scope, not Phase 1 implementation. Initial subset and specialized module order remain unapproved. Source-side use must not require an Analyzer destination agent, although useful responses require appropriate existing services.
 
 | Protocol | Active candidate | Passive candidate / limitations | Cooperation | Proposed phase |
