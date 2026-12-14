@@ -23,18 +23,8 @@ public sealed class ConfigurationStore(string filePath)
         configuration.Validate();
         cancellationToken.ThrowIfCancellationRequested();
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        var temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
-        try
-        {
-            await using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
-            {
-                await JsonSerializer.SerializeAsync(stream, configuration, cancellationToken: cancellationToken);
-                await stream.FlushAsync(cancellationToken);
-                stream.Flush(flushToDisk: true);
-            }
-            cancellationToken.ThrowIfCancellationRequested();
-            File.Move(temporary, path, overwrite: true);
-        }
-        finally { if (File.Exists(temporary)) File.Delete(temporary); }
+        await AtomicFile.WriteAsync(path,
+            stream => JsonSerializer.SerializeAsync(stream, configuration, cancellationToken: cancellationToken),
+            cancellationToken);
     }
 }
