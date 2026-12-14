@@ -287,17 +287,20 @@ public partial class MainWindow : Window
         catch { Model.RecordDiagnostic("Session open failed."); MessageBox.Show(this, "The file could not be opened as a supported Analyzer session. It may be incomplete, invalid, newer than this application, locked, or inaccessible. The current session was retained.", "Open failed", MessageBoxButton.OK, MessageBoxImage.Error); }
         finally { SetBusy(false); }
     }
-    private void Export_Click(object sender, RoutedEventArgs e)
+    private async void Export_Click(object sender, RoutedEventArgs e)
     {
         if (!CanUseFileCommands) return;
         var dialog = new SaveFileDialog { Title = "Export session metadata (no measurements)", Filter = "JSON metadata (*.json)|*.json", FileName = "session-metadata.json", OverwritePrompt = true };
         if (dialog.ShowDialog(this) != true) return;
         try
         {
-            var text = MetadataExportSnapshot;
-            File.WriteAllText(dialog.FileName, text); Model.Status = "Session metadata exported • no synthetic samples included"; Model.RecordDiagnostic("Session metadata export completed.");
+            SetBusy(true);
+            await AtomicFile.WriteAllTextAsync(dialog.FileName, MetadataExportSnapshot);
+            Model.Status = "Session metadata exported • no synthetic samples included";
+            Model.RecordDiagnostic("Session metadata export completed.");
         }
         catch { Model.RecordDiagnostic("Session metadata export failed."); MessageBox.Show(this, "Export failed. Check destination permissions and available space.", "Export failed", MessageBoxButton.OK, MessageBoxImage.Error); }
+        finally { SetBusy(false); }
     }
     private void Window_Closing(object? sender, CancelEventArgs e)
     {

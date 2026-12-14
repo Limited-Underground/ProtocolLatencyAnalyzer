@@ -88,6 +88,25 @@ try
     }
     await File.WriteAllTextAsync(Path.Combine(root, "settings.json"), "{\"SchemaVersion\":2}");
     await Reject<InvalidDataException>(() => configuration.LoadAsync(), "future configuration read rejected");
+
+    var exportPath = Path.Combine(root, "session-metadata.json");
+    const string firstExport = """{"Name":"Synthetic café"}""";
+    await AtomicFile.WriteAllTextAsync(exportPath, firstExport);
+    var originalExport = System.Text.Encoding.UTF8.GetBytes(firstExport);
+    Check((await File.ReadAllBytesAsync(exportPath)).SequenceEqual(originalExport), "metadata export preserves UTF-8 bytes without a BOM");
+    // Force an encoding failure after the writer has already emitted several buffers.
+    var invalidText = new string('x', 16384) + "\uD800";
+    await Reject<System.Text.EncoderFallbackException>(() => AtomicFile.WriteAllTextAsync(exportPath, invalidText), "partial metadata write fails");
+    Check((await File.ReadAllBytesAsync(exportPath)).SequenceEqual(originalExport), "partial metadata write preserves the previous export");
+    Check(!Directory.EnumerateFiles(root, "*.tmp").Any(), "partial metadata write cleans its temporary file");
+    const string updatedExport = """{"Name":"Updated"}""";
+    using (var locked = new FileStream(exportPath, FileMode.Open, FileAccess.Read, FileShare.None))
+        await RejectLockedReplacement(() => AtomicFile.WriteAllTextAsync(exportPath, updatedExport));
+    Check((await File.ReadAllBytesAsync(exportPath)).SequenceEqual(originalExport), "locked metadata replacement preserves the previous export");
+    Check(!Directory.EnumerateFiles(root, "*.tmp").Any(), "locked metadata replacement cleans its temporary file");
+    await AtomicFile.WriteAllTextAsync(exportPath, updatedExport);
+    Check(await File.ReadAllTextAsync(exportPath) == updatedExport, "metadata replacement writes only the new snapshot");
+
     var repository = new SessionRepository(root);
     var session = new SessionDocument { Name = "Synthetic ' ; SQL text", Origin = "Simulation", SelectedInterfaceId = "synthetic-interface" };
     session.Events.Add(new SessionEvent(DateTimeOffset.UtcNow, "Simulation", "Synthetic event; no measurement"));

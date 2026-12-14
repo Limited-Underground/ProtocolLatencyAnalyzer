@@ -12,7 +12,7 @@ Windows-first portable network diagnostics by Limited Underground.
 - **What works.** WPF dashboard, read-only Ethernet inventory, explicit JSON
   configuration and SQLite sessions, and one explicitly started TCP connect over
   numeric IPv4 with Start/Cancel and honest success/failure results.
-- **Checks.** `scripts/Test.ps1` runs 41 foundation and 186 deterministic TCP checks.
+- **Checks.** `scripts/Test.ps1` checks offline storage, metadata export and TCP behavior.
   The built app's `--verify-tcp-ui` mode runs 86 WPF control checks. None of them
   send network traffic.
 - **Status.** New features are parked while I finish another project. Work that
