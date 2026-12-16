@@ -236,8 +236,12 @@ claim fidelity and privacy; it does not reaccept product behavior.
   Windows long paths are enabled; saving also creates a `-journal` file 8
   characters longer. The app and test runner now declare `longPathAware`. With
   long paths enabled, a 300+ character session saves and reopens; with them off
-  (the Windows default), saving and opening raise `SessionPathTooLongException`
-  with a plain message instead of error 14. No silent relocation.
+  (the Windows default), saving a path of 252+ characters and opening one of
+  260+ raise `SessionPathTooLongException` with a plain message instead of error
+  14. When long paths are available, error 14 is left as it is, because length
+  is not the cause. The test expects whichever outcome this PC's
+  `LongPathsEnabled` setting calls for, so a missing manifest fails it. No
+  silent relocation.
 * Full non-admin interactive workflows, operator review, physical Ethernet/source
   qualification, realistic timeout/cancel trials and Server 2022/2025 remain open.
 * Binary checksum equality proves artifact identity, not clean-source rebuild or

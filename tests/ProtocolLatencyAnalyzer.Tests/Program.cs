@@ -172,22 +172,34 @@ try
     await Reject<FileNotFoundException>(() => repository.OpenAsync(Guid.NewGuid()), "missing session does not create database");
     if (OperatingSystem.IsWindows())
     {
-        // Session path past classic MAX_PATH: either it works (long paths enabled + app manifest)
-        // or it fails with the clear SessionPathTooLongException, never a bare SQLite error 14.
+        // Save needs room for "<session>-journal" (8 characters); read-only Open does not.
+        Check(SessionRepository.ExceedsClassicWindowsPath(252, writes: true) && !SessionRepository.ExceedsClassicWindowsPath(251, writes: true),
+            "save path limit leaves room for the journal");
+        Check(SessionRepository.ExceedsClassicWindowsPath(260, writes: false) && !SessionRepository.ExceedsClassicWindowsPath(259, writes: false),
+            "open path limit is classic MAX_PATH");
+        // The expected outcome follows this PC's setting, so a missing long-path manifest cannot pass unnoticed.
+        using var fileSystemKey = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\FileSystem");
+        bool windowsLongPathsOn = fileSystemKey?.GetValue("LongPathsEnabled") is int enabled && enabled == 1;
+        Console.WriteLine($"Windows long paths are {(windowsLongPathsOn ? "on" : "off")} on this PC (LongPathsEnabled).");
+        Check(SessionRepository.LongPathsAvailable == windowsLongPathsOn, "app uses long paths exactly when Windows allows them (manifest present)");
         var deepDirectory = root;
         for (int level = 0; deepDirectory.Length < 300; level++) deepDirectory = Path.Combine(deepDirectory, "long-path-segment-" + level.ToString("D2", System.Globalization.CultureInfo.InvariantCulture));
         var deepRepository = new SessionRepository(deepDirectory);
         var deepSession = new SessionDocument { Name = "Long path" };
         Check(deepRepository.GetSessionPath(deepSession.Id).Length >= SessionRepository.WindowsMaxPath, "long-path fixture exceeds classic Windows path limit");
-        try
+        if (windowsLongPathsOn)
         {
             await deepRepository.SaveAsync(deepSession);
-            Check((await deepRepository.OpenAsync(deepSession.Id)).Name == "Long path", "long session path saves and reopens when Windows allows long paths");
+            Check((await deepRepository.OpenAsync(deepSession.Id)).Name == "Long path", "long session path saves and reopens with Windows long paths on");
         }
-        catch (SessionPathTooLongException error)
+        else
         {
-            Check(error.PathLength == deepRepository.GetSessionPath(deepSession.Id).Length && error.InnerException is SqliteException
-                && !error.Message.Contains(deepDirectory, StringComparison.OrdinalIgnoreCase), "long session path fails with clear length-only error");
+            try { await deepRepository.SaveAsync(deepSession); throw new Exception("Expected SessionPathTooLongException with Windows long paths off."); }
+            catch (SessionPathTooLongException error)
+            {
+                Check(error.PathLength == deepRepository.GetSessionPath(deepSession.Id).Length && error.InnerException is SqliteException
+                    && !error.Message.Contains(deepDirectory, StringComparison.OrdinalIgnoreCase), "long session path fails with clear length-only error with Windows long paths off");
+            }
         }
     }
     var corruptPath = Path.Combine(root, "corrupt.plasession"); await File.WriteAllTextAsync(corruptPath, "not a database");
