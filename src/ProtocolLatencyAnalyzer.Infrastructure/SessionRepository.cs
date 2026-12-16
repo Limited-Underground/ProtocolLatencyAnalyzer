@@ -19,13 +19,25 @@ public sealed class SessionRepository(string dataDirectory)
     private const int SqliteCantOpen = 14;
     private readonly string directory = Path.GetFullPath(dataDirectory);
 
-    // SQLite also creates "<session>-journal" beside the session while saving.
-    private static bool ExceedsClassicWindowsPath(string path) => OperatingSystem.IsWindows() && path.Length + "-journal".Length >= WindowsMaxPath;
+    private const string JournalSuffix = "-journal";
 
-    private static async Task<T> TranslateLongPathFailure<T>(string path, Func<Task<T>> action)
+    [System.Runtime.InteropServices.DllImport("ntdll.dll")]
+    private static extern byte RtlAreLongPathsEnabled();
+
+    /// <summary>True when this process may use paths of <see cref="WindowsMaxPath"/> characters or more:
+    /// Windows long paths are enabled and the running app declares itself long-path aware. Always true off Windows.</summary>
+    public static bool LongPathsAvailable { get; } = !OperatingSystem.IsWindows() || RtlAreLongPathsEnabled() != 0;
+
+    /// <summary>Whether a session path is too long for classic Windows paths. Saving also needs room for SQLite's
+    /// "&lt;session&gt;-journal" file beside the session; opening read-only does not.</summary>
+    public static bool ExceedsClassicWindowsPath(int pathLength, bool writes) =>
+        pathLength + (writes ? JournalSuffix.Length : 0) >= WindowsMaxPath;
+
+    private static async Task<T> TranslateLongPathFailure<T>(string path, bool writes, Func<Task<T>> action)
     {
         try { return await action(); }
-        catch (SqliteException error) when (error.SqliteErrorCode == SqliteCantOpen && ExceedsClassicWindowsPath(path))
+        catch (SqliteException error) when (error.SqliteErrorCode == SqliteCantOpen && !LongPathsAvailable
+            && ExceedsClassicWindowsPath(path.Length, writes))
         { throw new SessionPathTooLongException(path.Length, error); }
     }
     public string GetSessionPath(Guid id) => Path.Combine(directory, id.ToString("N") + ".plasession");
@@ -50,7 +62,7 @@ public sealed class SessionRepository(string dataDirectory)
     {
         document.Validate(); cancellationToken.ThrowIfCancellationRequested();
         Directory.CreateDirectory(directory);
-        await TranslateLongPathFailure(GetSessionPath(document.Id), async () => { await SaveCoreAsync(document, cancellationToken); return true; });
+        await TranslateLongPathFailure(GetSessionPath(document.Id), writes: true, async () => { await SaveCoreAsync(document, cancellationToken); return true; });
     }
 
     private async Task SaveCoreAsync(SessionDocument document, CancellationToken cancellationToken)
@@ -107,7 +119,7 @@ public sealed class SessionRepository(string dataDirectory)
         var file = new FileInfo(Path.GetFullPath(explicitPath));
         if (!file.Exists) throw new FileNotFoundException("Session not found.", file.FullName);
         if (file.Length > 128 * 1024 * 1024) throw new InvalidDataException("Session exceeds file size limit.");
-        return await TranslateLongPathFailure(file.FullName, () => OpenCoreAsync(file, cancellationToken, expectedId));
+        return await TranslateLongPathFailure(file.FullName, writes: false, () => OpenCoreAsync(file, cancellationToken, expectedId));
     }
 
     private static async Task<SessionDocument> OpenCoreAsync(FileInfo file, CancellationToken cancellationToken, Guid? expectedId)
