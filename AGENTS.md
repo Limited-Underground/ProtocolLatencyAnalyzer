@@ -4,6 +4,8 @@ Read [README](README.md), then [the current handoff and working rules](CONTRIBUT
 before changing anything. They hold the source state, task scope and limits for
 human and automated contributors.
 
+On the maintainer's PC this repository sits in the Limited Underground workspace. Its rules file, `AGENTS.md` at the workspace root, comes first, including the device register; where this file disagrees, the workspace file wins and this file should be corrected.
+
 Since December 1, 2026 there is one source: `main` includes the TCP connect
 preview. New product features are parked; work that needs no hardware
 (documentation, tests, fixes) may proceed. Work on a topic branch and open a pull
